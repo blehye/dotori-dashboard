@@ -28,7 +28,7 @@ npm run dev
 2. **SQL Editor**에 [`supabase/schema.sql`](supabase/schema.sql) 전체를 붙여넣고 **Run**을 눌러요.
 3. **Authentication > Users > Add user > Create new user**에서 내 이메일과 비밀번호로 계정을 만들어요. **Auto Confirm User**를 켜 주세요.
    계정은 하나만 만들 수 있고, 그 뒤에는 아무도 가입할 수 없어요.
-4. 프로젝트 설정에서 **Project URL**과 **publishable 키**를 복사해 둬요.
+4. 프로젝트의 **Connect** 창에서 **Project URL**과 **publishable 키**를 복사해 둬요. (키는 **Settings > API Keys**에도 있어요.)
 
 > `secret` 키나 `service_role` 키는 모든 데이터를 볼 수 있는 키예요. 이 앱에는 필요 없으니 어디에도 넣지 마세요.
 
