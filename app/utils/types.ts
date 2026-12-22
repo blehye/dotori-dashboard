@@ -12,7 +12,7 @@ export type TrashTable = 'expenses' | 'incomes'
 /** 가계부 한 줄. 정기결제에서 자동으로 만들어진 줄은 recurringId 가 있다. */
 export interface Entry { id: string, date: string, name: string, amount: number, category: string, recurringId?: string }
 
-export interface Backup { app: 'money-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null }
+export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null }
 
 /** 저장소. Supabase 와 예시 데이터가 같은 모양을 쓴다. */
 export interface Repo {

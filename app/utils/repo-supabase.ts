@@ -74,7 +74,7 @@ export function supabaseRepo(db: SupabaseClient): Repo {
         all<Income>((a, b) => db.from('incomes').select(INCOME).order('id').range(a, b)),
         settings(),
       ])
-      return { app: 'money-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s }
+      return { app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s }
     },
     async importAll(b) {
       // 정해진 항목만 골라 넣는다. user_id 는 데이터베이스가 지금 로그인한 사람으로 채운다.

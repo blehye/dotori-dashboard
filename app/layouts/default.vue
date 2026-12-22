@@ -18,7 +18,7 @@ onUnmounted(() => { sub?.data.subscription.unsubscribe(); document.removeEventLi
 
 <template>
   <aside id="side">
-    <div class="logo"><svg aria-hidden="true"><use href="#i-pig" /></svg>돈 대시보드</div>
+    <div class="logo"><svg aria-hidden="true"><use href="#i-acorn" /></svg>도토리 대시보드</div>
     <nav aria-label="메뉴" style="display:grid;gap:4px">
       <NuxtLink v-for="n in NAV" :key="n.to" :to="n.to" :aria-current="current(n.to)"><AppIcon :name="n.icon" /><span>{{ n.label }}</span></NuxtLink>
     </nav>

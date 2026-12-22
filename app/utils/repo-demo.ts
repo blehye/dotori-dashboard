@@ -3,7 +3,7 @@ import { addDays, addMonths, dayInMonth, firstOf, lastDay, monthOf, parseIso, to
 import { afterWithholding } from './money'
 
 // Supabase 를 연결하기 전에 둘러보는 예시 데이터. 이 브라우저에만 저장된다.
-const KEY = 'money-dashboard-demo'
+const KEY = 'dotori-dashboard-demo'
 interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings }
 
 function seed(): Db {
@@ -78,7 +78,7 @@ export function demoRepo(): Repo {
     },
     settings: async () => copy(db.settings),
     async saveSettings(x) { Object.assign(db.settings, x); save() },
-    exportAll: async (): Promise<Backup> => copy({ app: 'money-dashboard', version: 1, exportedAt: new Date().toISOString(), ...db }),
+    exportAll: async (): Promise<Backup> => copy({ app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), ...db }),
     async importAll(b) {
       for (const x of b.expenses) put(db.expenses, x)
       for (const x of b.recurring) put(db.recurring, x)

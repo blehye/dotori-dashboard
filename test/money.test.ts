@@ -62,6 +62,6 @@ describe('백업 파일', () => {
     expect(() => parseBackup('아무 글')).toThrow('읽을 수 없어요')
     expect(() => parseBackup('{}')).toThrow('백업 파일이 아니에요')
     expect(() => parseBackup('null')).toThrow('백업 파일이 아니에요')
-    expect(() => parseBackup('{"app":"money-dashboard","version":1}')).toThrow('빠져')
+    expect(() => parseBackup('{"app":"dotori-dashboard","version":1}')).toThrow('빠져')
   })
 })

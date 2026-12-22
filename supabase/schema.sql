@@ -1,4 +1,4 @@
--- 돈 대시보드 데이터베이스 설정
+-- 도토리 대시보드 데이터베이스 설정
 -- Supabase > SQL Editor 에 전체를 붙여넣고 Run 을 한 번 누르세요. 다시 실행해도 안전해요.
 
 create table if not exists public.expenses (

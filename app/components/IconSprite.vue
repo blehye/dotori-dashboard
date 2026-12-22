@@ -20,6 +20,19 @@
 <symbol id="i-lap" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="m5 19 1-4.5L15.5 5l3.5 3.5L9.5 18z"/></symbol>
 <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-acorn" viewBox="0 0 260 220">
+<ellipse cx="130" cy="206" rx="62" ry="8" fill="#6fb0ea"/>
+<path d="M62 92q-4 62 42 98 14 11 26 18 12-7 26-18 46-36 42-98z" fill="#e0a05c"/>
+<path d="M198 92q4 62-42 98-14 11-26 18-5-3-10-7 54-34 52-109z" fill="#c98445"/>
+<path d="M82 112q2 34 22 58" fill="none" stroke="#f4c78d" stroke-width="9" stroke-linecap="round"/>
+<path d="M126 38q-2-20 12-30" fill="none" stroke="#7a4d2b" stroke-width="13" stroke-linecap="round"/>
+<path d="M46 92q-4-58 84-60 88 2 84 60 0 14-16 14H62q-16 0-16-14z" fill="#9a6238"/>
+<path d="M150 34q66 8 64 58 0 14-16 14h-34q26-32-14-72z" fill="#7f4e2b"/>
+<path d="M72 62q12 12 26 0t26 0 26 0 26 0M58 84q12 12 27 0t27 0 27 0 27 0 27 0" fill="none" stroke="#c08a5a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="106" cy="138" r="6.5" fill="#1f2b47"/><circle cx="154" cy="138" r="6.5" fill="#1f2b47"/><circle cx="108" cy="136" r="2" fill="#fff"/><circle cx="156" cy="136" r="2" fill="#fff"/>
+<path d="M121 146q9 9 18 0" fill="none" stroke="#1f2b47" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="92" cy="152" rx="9" ry="6" fill="#ff9d8a"/><ellipse cx="168" cy="152" rx="9" ry="6" fill="#ff9d8a"/>
+</symbol>
 <symbol id="i-pig" viewBox="0 0 260 220">
 <ellipse cx="132" cy="204" rx="104" ry="10" fill="#6fb0ea"/>
 <path d="M78 160v36q0 6 6 6h16q6 0 6-6v-22zM162 168v28q0 6 6 6h16q6 0 6-6v-40z" fill="#ef8fa3"/>

@@ -9,10 +9,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'ko' },
-      title: '돈 대시보드',
+      title: '도토리 대시보드',
       meta: [
         { name: 'viewport', content: 'width=device-width,initial-scale=1' },
         { name: 'theme-color', content: '#dcedff' },
+        { name: 'apple-mobile-web-app-title', content: '도토리' },
         { name: 'robots', content: 'noindex' },
       ],
       link: [

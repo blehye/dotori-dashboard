@@ -1,6 +1,6 @@
-# 돈 대시보드
+# 도토리 대시보드
 
-지출, 정기결제, 부수입을 직접 적고 한눈에 보는 개인용 웹앱이에요. 갤럭시 홈 화면과 맥북 Dock에 앱처럼 추가할 수 있어요.
+도토리를 모으듯 내 생활을 차곡차곡 적고 한눈에 보는 개인용 웹앱이에요. 지금은 지출, 정기결제, 부수입을 다루고, 기능을 하나씩 더할 수 있어요. 갤럭시 홈 화면과 맥북 Dock에 앱처럼 추가할 수 있어요.
 
 각자 자기 계정에 복사해서 쓰는 방식이에요. 돈 기록은 GitHub이 아니라 **내 Supabase 데이터베이스**에만 저장되고, 은행이나 카드와는 연결하지 않아요.
 
@@ -34,9 +34,11 @@ npm run dev
 
 ### 2. 인터넷에 올리기 (Vercel)
 
-1. 이 저장소를 **Fork**해요.
-2. Vercel에서 **Add New > Project**를 누르고 Fork한 저장소를 골라요.
-3. **Environment Variables**에 두 값을 넣고 **Deploy**를 눌러요.
+아래 버튼을 누르고 GitHub으로 로그인하면, 코드가 내 GitHub 계정으로 복사되고 앱이 올라가요.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fblehye%2Fdotori-dashboard&project-name=dotori-dashboard&repository-name=dotori-dashboard&env=NUXT_PUBLIC_SUPABASE_URL,NUXT_PUBLIC_SUPABASE_KEY)
+
+중간에 두 값을 물어보면 1단계에서 복사한 것을 넣어요.
 
 | 이름 | 값 |
 |---|---|

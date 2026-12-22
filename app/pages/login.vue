@@ -17,9 +17,9 @@ async function login() {
 
 <template>
   <div class="login">
-    <svg class="pig" aria-hidden="true"><use href="#i-pig" /></svg>
+    <svg class="pig" aria-hidden="true"><use href="#i-acorn" /></svg>
     <form class="card" @submit.prevent="login">
-      <h1>돈 대시보드</h1>
+      <h1>도토리 대시보드</h1>
       <label class="fld">이메일<input v-model="email" type="email" name="email" autocomplete="username" required></label>
       <label class="fld">비밀번호<input v-model="password" type="password" name="password" autocomplete="current-password" required></label>
       <p v-if="error" class="err" role="alert">{{ error }}</p>

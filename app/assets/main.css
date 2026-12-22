@@ -1,4 +1,4 @@
-/* 돈 대시보드: 하늘색 바탕, 흰 둥근 카드, 파스텔 포인트 */
+/* 도토리 대시보드: 하늘색 바탕, 흰 둥근 카드, 파스텔 포인트 */
 :root{color-scheme:light;--bg:#dcedff;--card:#fff;--ink:#1f2b47;--sub:#56627d;--line:#e3e9f3;--sky:#9fd0ff;--soft:#eef5ff;--butter:#ffe48f;--pink:#ffc4cf;--mint:#bfeedd;--blue:#2b5fd4;--coral:#ff8d7a;--r:24px;
 --cute:Jua,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 *{box-sizing:border-box;min-width:0}
