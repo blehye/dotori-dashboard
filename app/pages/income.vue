@@ -16,11 +16,14 @@ const man = (n: number) => String(Math.round(n / 1000) / 10)
 </script>
 
 <template>
-  <div class="top"><div><h1>부수입</h1><p class="sub">월급 말고 따로 번 돈을 모아 봐요</p></div></div>
+  <div class="top">
+    <div><h1>부수입</h1><p class="sub">월급 말고 따로 번 돈을 모아 봐요</p></div>
+    <button class="btn add" @click="store.sheet.value = { kind: 'income' }"><AppIcon name="plus" />부수입 입력</button>
+  </div>
   <div class="stats">
-    <div style="--c:var(--butter)"><span>{{ Number(month.slice(5)) }}월에 받은 돈</span><b>{{ won(sum(inMonth(month))) }}</b><p>{{ inMonth(month).length }}건</p></div>
-    <div style="--c:var(--mint)"><span>입금 예정</span><b>{{ won(sum(pending)) }}</b><p>{{ pending.length }}건</p></div>
-    <div style="--c:var(--sky)"><span>{{ year }}년 합계</span><b>{{ won(sum(thisYear)) }}</b><p>기록한 {{ thisYear.length }}건</p></div>
+    <div class="key"><span>{{ Number(month.slice(5)) }}월에 받은 돈</span><b>{{ won(sum(inMonth(month))) }}</b><p>{{ inMonth(month).length }}건</p></div>
+    <div><span>입금 예정</span><b>{{ won(sum(pending)) }}</b><p>{{ pending.length }}건</p></div>
+    <div><span>{{ year }}년 합계</span><b>{{ won(sum(thisYear)) }}</b><p>기록한 {{ thisYear.length }}건</p></div>
   </div>
   <div class="g2">
     <div class="col">

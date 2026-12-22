@@ -4,5 +4,5 @@ const c = computed(() => categoryOf(props.category, props.kind))
 </script>
 
 <template>
-  <span class="ic" :style="{ '--t': c.tint }"><AppIcon :name="c.icon" /></span>
+  <span class="ic"><AppIcon :name="c.icon" /></span>
 </template>

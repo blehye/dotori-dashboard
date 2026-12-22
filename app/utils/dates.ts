@@ -27,7 +27,14 @@ export const lastOf = (ym: string) => `${ym}-${pad(lastDay(ym))}`
 export const dayInMonth = (ym: string, day: number) => `${ym}-${pad(Math.min(day, lastDay(ym)))}`
 export const daysBetween = (from: string, to: string) => Math.round((parseIso(to).getTime() - parseIso(from).getTime()) / 864e5)
 
-const WEEK = '일월화수목금토'
+/** 달력에 그릴 날짜들. 일요일부터 시작하고, 앞뒤 빈칸은 이웃한 달의 날짜로 채운다. */
+export function calendarDays(ym: string): string[] {
+  const lead = parseIso(firstOf(ym)).getDay()
+  const weeks = Math.ceil((lead + lastDay(ym)) / 7)
+  return Array.from({ length: weeks * 7 }, (_, i) => addDays(firstOf(ym), i - lead))
+}
+
+export const WEEK = '일월화수목금토'
 export function longDate(iso: string): string {
   const d = parseIso(iso)
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`

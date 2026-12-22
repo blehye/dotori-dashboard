@@ -1,88 +1,151 @@
 <script setup lang="ts">
 const store = useStore()
 const { due, download } = useBackup()
-const { demo } = useBackend()
-const month = store.thisMonth
+const month = store.thisMonth, today = store.today
+const m = computed(() => Number(month.value.slice(5)))
 const entries = computed(() => store.entriesOf(month.value))
 const total = computed(() => sum(entries.value))
 const budget = computed(() => store.settings.value?.budget ?? 0)
 const left = computed(() => budget.value - total.value)
-const top = computed(() => totalsBy(entries.value).slice(0, 5))
-const upcoming = computed(() => store.activeRecurring.value
-  .map(r => ({ r, date: nextPayment(r, store.today.value) })).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4)
-  .map(x => ({ ...x, days: daysBetween(store.today.value, x.date) })))
+const used = computed(() => Math.round(total.value / budget.value * 100))
+/** 오늘까지 넣어서 센, 이번 달에 남은 날 */
+const daysLeft = computed(() => daysBetween(today.value, lastOf(month.value)) + 1)
+const perDay = computed(() => Math.floor(left.value / daysLeft.value))
+const byCategory = computed(() => totalsBy(entries.value))
 const earned = computed(() => sum(store.incomes.value.filter(x => !x.pending && monthOf(x.received_on) === month.value)))
-const pending = computed(() => sum(store.incomes.value.filter(x => x.pending)))
-const m = computed(() => Number(month.value.slice(5)))
+const pending = computed(() => store.incomes.value.filter(x => x.pending).sort((a, b) => a.received_on.localeCompare(b.received_on)))
+const nextIncome = computed(() => {
+  const x = pending.value[0]
+  return x ? `${longDate(x.received_on).replace(/ .요일$/, '')} ${x.name}` : '예정된 입금이 없어요'
+})
+const setBudget = () => { store.sheet.value = { kind: 'budget' } }
+
+const upcoming = computed(() => store.activeRecurring.value
+  .map(r => ({ r, date: nextPayment(r, today.value) })).sort((a, b) => a.date.localeCompare(b.date))
+  .map(x => ({ ...x, days: daysBetween(today.value, x.date) })))
 const { waiting } = useMembers()
 const housing = useHousing()
 onMounted(housing.load)
 /** 관심 공고를 먼저, 그다음 마감이 가까운 공고 */
 const closing = computed(() => housing.notices.value
   .filter(n => n.closes && !housing.isPast(n) && (housing.savedKeys.value.has(n.key) || !n.special))
-  .map(n => ({ n, liked: housing.savedKeys.value.has(n.key), days: daysBetween(store.today.value, n.closes!) }))
-  .sort((a, b) => Number(b.liked) - Number(a.liked) || a.days - b.days).slice(0, 4))
+  .map(n => ({ n, liked: housing.savedKeys.value.has(n.key), days: daysBetween(today.value, n.closes!) }))
+  .sort((a, b) => Number(b.liked) - Number(a.liked) || a.days - b.days))
+
+// 날짜별 지출. 달력과 막대 중 고른 것은 다른 화면에 다녀와도 그대로 둔다.
+const view = useState<'calendar' | 'bars'>('home-view', () => 'calendar')
+const day = ref(today.value)
+watch(today, (now, before) => { if (day.value === before || monthOf(day.value) !== monthOf(now)) day.value = now })
+/** 오늘 결제는 이미 가계부에 들어가 있으므로 내일부터만 센다. */
+const payments = computed(() => upcoming.value.filter(x => x.days > 0))
+function namesByDate(list: { date: string, name: string }[]) {
+  const map: Record<string, string[]> = {}
+  for (const x of list) (map[x.date] ??= []).push(x.name)
+  return map
+}
+const paymentNames = computed(() => namesByDate(payments.value.map(x => ({ date: x.date, name: x.r.name }))))
+// 달력 칸은 좁으니 제목 앞의 [정정공고] 같은 말머리는 뺀다.
+const deadlineNames = computed(() => namesByDate(closing.value.map(x => ({ date: x.n.closes!, name: x.n.title.replace(/^(\[[^\]]*\]\s*)+/, '') }))))
+const dayEntries = computed(() => entries.value.filter(e => e.date === day.value))
+const dayPayments = computed(() => payments.value.filter(x => x.date === day.value))
+const dayClosing = computed(() => closing.value.filter(x => x.n.closes === day.value))
+const dayEmpty = computed(() => !dayEntries.value.length && !dayPayments.value.length && !dayClosing.value.length)
+const dayTotal = computed(() => day.value <= today.value ? won(sum(dayEntries.value)) : dayEmpty.value ? '' : '예정된 일')
+const MANY = 5
 const backup = () => download().catch(e => store.say(errorText(e)))
 </script>
 
 <template>
-  <div class="top"><div><h1>오늘도 알뜰하게</h1><p class="sub">{{ longDate(store.today.value) }}{{ demo ? ', 예시 데이터로 둘러보는 중' : '' }}</p></div></div>
+  <section class="mhero">
+    <div class="mt"><h1>{{ m }}월</h1><svg aria-hidden="true"><use href="#i-acorn" /></svg></div>
+    <span>쓴 돈</span>
+    <p class="big">{{ won(total) }}</p>
+    <button v-if="budget" aria-label="한 달 예산 바꾸기" @click="setBudget">
+      <span class="meter" role="img" :aria-label="`예산의 ${used}% 사용`"><i :style="{ width: `${Math.min(100, used)}%` }" /></span>
+      <span class="ends"><span>{{ left >= 0 ? `${won(left)} 남음` : `${won(-left)} 넘음` }}</span><span>{{ left > 0 ? `하루 ${won(perDay)}` : `예산 ${won(budget)}` }}</span></span>
+    </button>
+    <button v-else class="link" @click="setBudget">한 달 예산 정하기</button>
+  </section>
+  <div class="top wide">
+    <div><h1>{{ monthLabel(month) }}</h1><p class="sub">{{ longDate(today) }}, 이번 달 {{ daysLeft }}일 남음</p></div>
+    <button class="btn add" @click="store.sheet.value = { kind: 'expense' }"><AppIcon name="plus" />지출 입력</button>
+  </div>
   <p v-if="due" class="warn"><span>한 달 넘게 백업하지 않았어요.</span><button class="btn soft" @click="backup">지금 백업하기</button></p>
-  <p v-if="waiting" class="warn"><span>승인을 기다리는 사람이 {{ waiting }}명 있어요.</span><NuxtLink class="btn soft" style="text-decoration:none" to="/settings">확인하기</NuxtLink></p>
-  <section class="hero">
-    <svg viewBox="0 0 260 220" aria-hidden="true"><use href="#i-pig" /></svg>
-    <div class="t">
-      <h2>{{ m }}월에 쓴 돈</h2>
-      <p class="big">{{ won(total) }}</p>
-      <template v-if="budget">
-        <div class="meter" role="img" :aria-label="`예산의 ${Math.round(total / budget * 100)}% 사용`"><i :style="{ width: `${Math.min(100, total / budget * 100)}%` }" /></div>
-        <p><b>{{ left >= 0 ? `${won(left)} 남았어요` : `${won(-left)} 넘었어요` }}</b></p>
-      </template>
-      <button class="link" @click="store.sheet.value = { kind: 'budget' }">{{ budget ? `한 달 예산 ${won(budget)} 바꾸기` : '한 달 예산 정하기' }}</button>
-    </div>
+  <p v-if="waiting" class="warn"><span>승인을 기다리는 사람이 {{ waiting }}명 있어요.</span><NuxtLink class="btn soft" to="/settings">확인하기</NuxtLink></p>
+  <section class="stats four wide" aria-label="이번 달 요약">
+    <div><span>쓴 돈</span><b>{{ won(total) }}</b><p>{{ budget ? `예산 ${won(budget)}의 ${used}%` : '이번 달 지출' }}</p></div>
+    <button class="key" @click="setBudget">
+      <template v-if="budget"><span>{{ left >= 0 ? '남은 예산' : '넘은 예산' }}</span><b>{{ won(Math.abs(left)) }}</b><p>{{ left > 0 ? `하루 ${won(perDay)}씩 쓸 수 있어요` : '눌러서 예산을 바꿀 수 있어요' }}</p></template>
+      <template v-else><span>남은 예산</span><b>예산 정하기</b><p>정하면 하루에 쓸 돈을 알려줘요</p></template>
+    </button>
+    <NuxtLink to="/income"><span>부수입</span><b>{{ won(earned) }}</b><p>이번 달 받은 돈</p></NuxtLink>
+    <NuxtLink to="/income"><span>입금 예정</span><b>{{ won(sum(pending)) }}</b><p>{{ nextIncome }}</p></NuxtLink>
   </section>
-  <section class="card extra">
-    <span class="ic" style="--t:#fff"><AppIcon name="coin" /></span>
-    <div><span>{{ m }}월 부수입</span><b>{{ won(earned) }}</b></div>
-    <div><span>입금 예정</span><b>{{ won(pending) }}</b></div>
-    <NuxtLink class="btn" to="/income">부수입 보기</NuxtLink>
-  </section>
-  <div class="g2 eq">
-    <section class="card">
-      <div class="head"><h2>어디에 많이 썼을까</h2><NuxtLink to="/ledger">가계부 보기</NuxtLink></div>
-      <CategoryBar v-for="c in top" :key="c.category" v-bind="c" :max="top[0]!.amount" :total="total" />
-      <p v-if="!top.length" class="empty">이번 달 지출을 입력하면 여기에 보여요</p>
+
+  <div class="g2 home-main">
+    <section class="card days">
+      <div class="head">
+        <h2>날짜별 지출</h2>
+        <div class="seg" role="group" aria-label="보기 방식">
+          <button :aria-pressed="view === 'calendar'" @click="view = 'calendar'">달력</button><button :aria-pressed="view === 'bars'" @click="view = 'bars'">막대</button>
+        </div>
+      </div>
+      <DayCalendar v-if="view === 'calendar'" :ym="month" :entries="entries" :selected="day" :payments="paymentNames" :deadlines="deadlineNames" @pick="day = $event" />
+      <DayBars v-else :ym="month" :entries="entries" :selected="day" @pick="day = $event" />
     </section>
+    <div class="col">
+      <section class="card" aria-live="polite">
+        <div class="head"><h2>{{ longDate(day) }}</h2><b class="num">{{ dayTotal }}</b></div>
+        <ul class="lines">
+          <li v-for="e in dayEntries" :key="e.id">
+            <button class="row" @click="store.openEntry(e)"><span class="m"><b>{{ e.name }}</b><span>{{ categoryOf(e.category).label }}{{ e.recurringId ? ', 매달 자동' : '' }}</span></span><span class="num">{{ won(e.amount) }}</span></button>
+          </li>
+          <li v-for="{ r } in dayPayments" :key="r.id">
+            <button class="row" @click="store.sheet.value = { kind: 'recurring', item: r }"><span class="m"><b>{{ r.name }}</b><span>결제 예정</span></span><span class="num">{{ won(r.amount) }}</span></button>
+          </li>
+          <li v-for="{ n } in dayClosing.slice(0, MANY)" :key="n.key + n.url">
+            <a class="row" :href="n.url" target="_blank" rel="noopener noreferrer"><span class="m"><b>{{ n.title }}</b><span>청약 접수 마감</span></span></a>
+          </li>
+          <li v-if="dayClosing.length > MANY"><NuxtLink class="row" to="/housing"><span class="m"><b>이날 마감되는 청약 {{ dayClosing.length - MANY }}개 더 보기</b></span></NuxtLink></li>
+        </ul>
+        <p v-if="dayEmpty" class="none">{{ day > today ? '아직 예정된 일이 없어요' : '한 푼도 안 쓴 날이에요' }}</p>
+      </section>
+      <section class="card">
+        <div class="head"><h2>분류별 지출</h2><NuxtLink to="/ledger">가계부 보기</NuxtLink></div>
+        <CategoryBar v-for="c in byCategory.slice(0, 6)" :key="c.category" v-bind="c" :max="byCategory[0]!.amount" :total="total" />
+        <p v-if="!byCategory.length" class="none">이번 달 지출을 입력하면 여기에 보여요</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="stats two-up narrow" aria-label="부수입">
+    <NuxtLink to="/income"><span>부수입</span><b>{{ won(earned) }}</b><p>이번 달 받은 돈</p></NuxtLink>
+    <NuxtLink to="/income"><span>입금 예정</span><b>{{ won(sum(pending)) }}</b><p>{{ nextIncome }}</p></NuxtLink>
+  </section>
+  <div class="g2 half">
     <section class="card">
       <div class="head"><h2>다가오는 결제</h2><button class="link" @click="store.sheet.value = { kind: 'recurring' }">추가하기</button></div>
-      <ul>
-        <li v-for="{ r, date, days } in upcoming" :key="r.id">
+      <ul class="lines">
+        <li v-for="{ r, date, days } in upcoming.slice(0, 4)" :key="r.id">
           <button class="row" @click="store.sheet.value = { kind: 'recurring', item: r }">
             <span class="dday" :class="{ hot: days <= 3 }">{{ dday(days) }}</span>
             <span class="m"><b>{{ r.name }}</b><span>{{ longDate(date) }}</span></span><span class="num">{{ won(r.amount) }}</span>
           </button>
         </li>
       </ul>
-      <p v-if="!upcoming.length" class="empty">구독이나 통신비를 한 번만 등록하면 매달 자동으로 들어가요</p>
-    </section>
-  </div>
-  <div class="g2 eq">
-    <section class="card">
-      <div class="head"><h2>최근 내역</h2></div>
-      <ul><EntryRow v-for="e in entries.slice(0, 5)" :key="e.id" :entry="e" /></ul>
-      <p v-if="!entries.length" class="empty">아직 입력한 내역이 없어요</p>
+      <p v-if="!upcoming.length" class="none">구독이나 통신비를 한 번만 등록하면 매달 자동으로 들어가요</p>
     </section>
     <section class="card">
       <div class="head"><h2>곧 마감되는 청약</h2><NuxtLink to="/housing">청약 보기</NuxtLink></div>
-      <ul>
-        <li v-for="{ n, liked, days } in closing" :key="n.key + n.url">
-          <a class="row" style="color:inherit;text-decoration:none" :href="n.url" target="_blank" rel="noopener noreferrer">
+      <ul class="lines">
+        <li v-for="{ n, liked, days } in closing.slice(0, 4)" :key="n.key + n.url">
+          <a class="row" :href="n.url" target="_blank" rel="noopener noreferrer">
             <span class="dday" :class="{ hot: days <= 3 }">{{ dday(days) }}</span>
             <span class="m"><b>{{ n.title }}</b><span>{{ liked ? '관심 공고, ' : '' }}{{ n.region }} {{ n.type === '기타' ? n.agency : n.type }}</span></span>
           </a>
         </li>
       </ul>
-      <p v-if="!closing.length" class="empty">{{ housing.loading.value ? '공고를 불러오는 중이에요' : '마감일이 확인된 공고가 없어요' }}</p>
+      <p v-if="!closing.length" class="none">{{ housing.loading.value ? '공고를 불러오는 중이에요' : '마감일이 확인된 공고가 없어요' }}</p>
     </section>
   </div>
 </template>

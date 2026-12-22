@@ -21,7 +21,7 @@
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="m5 19 1-4.5L15.5 5l3.5 3.5L9.5 18z"/></symbol>
 <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-acorn" viewBox="0 0 260 220">
-<ellipse cx="130" cy="206" rx="62" ry="8" fill="#6fb0ea"/>
+<ellipse cx="130" cy="206" rx="62" ry="8" fill="#00000022"/>
 <path d="M62 92q-4 62 42 98 14 11 26 18 12-7 26-18 46-36 42-98z" fill="#e0a05c"/>
 <path d="M198 92q4 62-42 98-14 11-26 18-5-3-10-7 54-34 52-109z" fill="#c98445"/>
 <path d="M82 112q2 34 22 58" fill="none" stroke="#f4c78d" stroke-width="9" stroke-linecap="round"/>
@@ -32,19 +32,6 @@
 <circle cx="106" cy="138" r="6.5" fill="#1f2b47"/><circle cx="154" cy="138" r="6.5" fill="#1f2b47"/><circle cx="108" cy="136" r="2" fill="#fff"/><circle cx="156" cy="136" r="2" fill="#fff"/>
 <path d="M121 146q9 9 18 0" fill="none" stroke="#1f2b47" stroke-width="4.5" stroke-linecap="round"/>
 <ellipse cx="92" cy="152" rx="9" ry="6" fill="#ff9d8a"/><ellipse cx="168" cy="152" rx="9" ry="6" fill="#ff9d8a"/>
-</symbol>
-<symbol id="i-pig" viewBox="0 0 260 220">
-<ellipse cx="132" cy="204" rx="104" ry="10" fill="#6fb0ea"/>
-<path d="M78 160v36q0 6 6 6h16q6 0 6-6v-22zM162 168v28q0 6 6 6h16q6 0 6-6v-40z" fill="#ef8fa3"/>
-<path d="M222 104q22-4 18-20t-17-7" fill="none" stroke="#ef8fa3" stroke-width="7" stroke-linecap="round"/>
-<path d="M36 118q8-58 96-60 92 0 94 66 0 58-92 60-60 0-82-26l-20-6q-8-3-8-12v-12q0-9 12-10z" fill="#ffb3c1"/>
-<path d="M60 160q30 14 72 13 78-2 94-52 2 63-92 63-56 0-74-24z" fill="#f79db0"/>
-<path d="M74 78q-14-20-4-36 24 2 34 24z" fill="#f79db0"/><path d="M96 70q22-12 52-10" stroke="#ffd6de" stroke-width="7" fill="none" stroke-linecap="round"/>
-<rect x="130" y="66" width="46" height="8" rx="4" fill="#a8455b"/>
-<circle cx="72" cy="112" r="6" fill="#1f2b47"/><circle cx="74" cy="110" r="2" fill="#fff"/><ellipse cx="86" cy="132" rx="11" ry="7" fill="#ff8da0"/>
-<path d="M30 132v8M40 133v8" stroke="#c9637a" stroke-width="5" stroke-linecap="round"/><path d="M52 146q8 7 16 2" stroke="#a8455b" stroke-width="4" fill="none" stroke-linecap="round"/>
-<circle cx="153" cy="34" r="25" fill="#e8b32f"/><circle cx="150" cy="32" r="25" fill="#ffd95c"/><circle cx="150" cy="32" r="18" fill="none" stroke="#e8b32f" stroke-width="3"/>
-<path d="m141 25 4.5 14 4.5-13 4.5 13 4.5-14M139 32h22" fill="none" stroke="#a87708" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>

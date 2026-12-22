@@ -54,8 +54,8 @@ const SITES = [
       <p v-else-if="fine" class="sub">{{ fine }}에서 {{ at }}에 가져왔어요</p>
     </div>
     <div class="btns">
-      <a class="btn soft" style="background:#fff;text-decoration:none" :href="SITES[0][2]" target="_blank" rel="noopener">청년안심주택</a>
-      <a class="btn soft" style="background:#fff;text-decoration:none" :href="SITES[1][2]" target="_blank" rel="noopener">월세지원</a>
+      <a class="btn line" :href="SITES[0][2]" target="_blank" rel="noopener">청년안심주택</a>
+      <a class="btn line" :href="SITES[1][2]" target="_blank" rel="noopener">월세지원</a>
     </div>
   </div>
   <p v-if="error" class="warn" role="alert"><span>{{ error }}</span><button class="btn soft" @click="housing.load()">다시 불러오기</button></p>

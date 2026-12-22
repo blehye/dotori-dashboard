@@ -34,19 +34,6 @@ const toList = () => { if (innerWidth <= 1020) listCard.value?.scrollIntoView({ 
 const pickCategory = (c: string) => { category.value = category.value === c ? '' : c; if (category.value) toList() }
 const pickDay = (d: string) => { day.value = day.value === d ? '' : d; if (day.value) toList() }
 
-const daily = computed(() => Array.from({ length: days.value }, (_, i) => {
-  const date = dayInMonth(ym.value, i + 1)
-  return { date, n: i + 1, amount: sum(entries.value.filter(e => e.date === date)) }
-}))
-// 눈금은 1, 2, 5 단위로 떨어지게 잡는다.
-const step = computed(() => {
-  const raw = Math.max(...daily.value.map(d => d.amount), 10000) / 3, p = 10 ** Math.floor(Math.log10(raw))
-  return [1, 2, 5, 10].map(k => k * p).find(s => s >= raw)!
-})
-const max = computed(() => Math.max(1, Math.ceil(Math.max(...daily.value.map(d => d.amount), 1) / step.value)) * step.value)
-const lines = computed(() => Array.from({ length: Math.round(max.value / step.value) }, (_, i) => (i + 1) * step.value))
-const axis = (v: number) => v >= 10000 ? `${v / 10000}만` : `${v / 1000}천`
-const hover = ref(0)
 const recurring = computed(() => [...store.activeRecurring.value].sort((a, b) => a.day - b.day))
 </script>
 
@@ -58,13 +45,14 @@ const recurring = computed(() => [...store.activeRecurring.value].sort((a, b) =>
       <b>{{ monthLabel(ym) }}</b>
       <button aria-label="다음 달" :disabled="isNow" @click="ym = addMonths(ym, 1)"><AppIcon name="next" /></button>
     </div>
+    <button class="btn add" @click="store.sheet.value = { kind: 'expense' }"><AppIcon name="plus" />지출 입력</button>
   </div>
   <p v-if="!loaded" class="empty">불러오는 중이에요</p>
   <template v-else>
     <div class="stats">
-      <div style="--c:var(--sky)"><span>총지출</span><b>{{ won(total) }}</b><p>{{ compare }}</p></div>
-      <div style="--c:var(--butter)"><span>정기결제</span><b>{{ won(fixed) }}</b><p>전체의 {{ total ? Math.round(fixed / total * 100) : 0 }}%</p></div>
-      <div style="--c:var(--pink)"><span>하루 평균</span><b>{{ won((total - fixed) / passed) }}</b><p>정기결제 제외</p></div>
+      <div class="key"><span>총지출</span><b>{{ won(total) }}</b><p>{{ compare }}</p></div>
+      <div><span>정기결제</span><b>{{ won(fixed) }}</b><p>전체의 {{ total ? Math.round(fixed / total * 100) : 0 }}%</p></div>
+      <div><span>하루 평균</span><b>{{ won((total - fixed) / passed) }}</b><p>정기결제 제외</p></div>
     </div>
     <div class="g2">
       <section ref="listCard" class="card">
@@ -86,17 +74,7 @@ const recurring = computed(() => [...store.activeRecurring.value].sort((a, b) =>
       <div class="col">
         <section class="card">
           <h2>날짜별 지출</h2><p class="sub">막대를 누르면 그날 내역만 보여요</p>
-          <div class="plot" @pointerleave="hover = 0">
-            <template v-for="v in lines" :key="v"><hr :style="{ bottom: `${v / max * 100}%` }"><span class="tick" :style="{ bottom: `${v / max * 100}%` }">{{ axis(v) }}</span></template>
-            <div class="bars">
-              <button
-                v-for="d in daily" :key="d.n" :aria-label="`${d.n}일 ${won(d.amount)}`" :aria-pressed="day === d.date" :disabled="d.date > store.today.value"
-                @click="pickDay(d.date)" @pointerenter="hover = d.n" @focus="hover = d.n"
-              ><i :style="{ height: `${d.amount / max * 100}%` }" /></button>
-            </div>
-            <span v-if="hover && daily[hover - 1]" class="tip" :style="{ left: `${Math.min(88, Math.max(8, (hover - 0.5) / days * 100))}%` }">{{ hover }}일 {{ won(daily[hover - 1]!.amount) }}</span>
-          </div>
-          <div class="xs"><span>1일</span><span>{{ Math.round(days / 2) }}일</span><span>{{ days }}일</span></div>
+          <DayBars :ym="ym" :entries="entries" :selected="day" @pick="pickDay" />
         </section>
         <section class="card">
           <div class="head"><h2>분류별 지출</h2></div>
