@@ -43,7 +43,7 @@ function change() {
 
 <template>
   <div class="login">
-    <svg class="pig" aria-hidden="true"><use href="#i-acorn" /></svg>
+    <svg class="mascot" aria-hidden="true"><use href="#i-acorn" /></svg>
     <form class="card" novalidate @submit.prevent="submit">
       <h1>{{ joining ? '가입하기' : '도토리 대시보드' }}</h1>
       <label class="fld">아이디<input v-model="id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" :placeholder="joining ? '영문, 숫자 5자 이상' : ''"></label>

@@ -66,12 +66,12 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
   <section class="card set">
     <h2>내 설정</h2>
     <button class="row" @click="store.sheet.value = { kind: 'budget' }">
-      <span class="ic" style="--t:#d3e6ff"><AppIcon name="book" /></span>
-      <span class="m"><b>예산</b><span>홈의 막대에 보여요</span></span>
+      <span class="ic"><AppIcon name="book" /></span>
+      <span class="m"><b>예산</b><span>홈에서 남은 돈을 계산해요</span></span>
       <b class="num">{{ store.settings.value?.budget ? won(store.settings.value.budget) : '정하기' }}</b><AppIcon name="next" />
     </button>
     <button class="row" @click="store.sheet.value = { kind: 'workplace' }">
-      <span class="ic" style="--t:#ffd0b0"><AppIcon name="pin" /></span>
+      <span class="ic"><AppIcon name="pin" /></span>
       <span class="m"><b>직장 위치</b><span>청약 공고까지의 거리를 보여줘요</span></span>
       <b>{{ housing.workplace.value ?? '정하기' }}</b><AppIcon name="next" />
     </button>

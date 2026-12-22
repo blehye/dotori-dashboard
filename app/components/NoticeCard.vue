@@ -5,7 +5,7 @@ const props = defineProps<{ notice: Notice }>()
 const store = useStore()
 const { savedKeys, toggle, isPast, kmOf } = useHousing()
 const n = computed(() => props.notice)
-const COLORS: Record<string, string> = { 서울: '#9fd0ff', 경기: '#bfeedd', 인천: '#ffe48f', 전국: '#ffc4cf' }
+const COLORS: Record<string, string> = { 서울: '#cbe070', 경기: '#e3efb0', 인천: '#ffe0b8', 전국: '#e9e2d6' }
 const shape = computed(() => [...n.value.key].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7))
 const blocks = computed(() => [[96, 50, shape.value % 3 * 8], [150, 38, 18 - shape.value % 3 * 6], [192, 46, 6 + shape.value % 2 * 14]] as [number, number, number][])
 const status = computed(() => {
@@ -27,13 +27,13 @@ const km = computed(() => kmOf(n.value))
 
 <template>
   <article class="card home" :class="{ past: isPast(n) }">
-    <div class="pic" :style="{ '--c': COLORS[n.region] ?? '#eef5ff' }">
+    <div class="pic" :style="{ '--c': COLORS[n.region] ?? '#e9e2d6' }">
       <svg viewBox="0 0 320 104" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <circle :cx="shape % 2 ? 232 : 196" cy="34" r="15" fill="#fff" opacity=".7" />
         <path d="M0 104V84q80-22 160-6t160-4v30z" fill="#fff" opacity=".45" />
         <template v-for="([x, w, y], i) in blocks" :key="x">
-          <rect :x="x" :y="30 + y" :width="w" height="80" rx="5" :fill="i === 1 ? '#fff' : '#1f2b47'" :opacity="i === 1 ? 1 : .78" />
-          <rect v-for="k in 6" :key="k" :x="x + w / 2 - 11 + (k % 2) * 14" :y="40 + y + Math.floor((k - 1) / 2) * 17" width="8" height="9" rx="2" :fill="i === 1 ? '#1f2b47' : '#ffe48f'" />
+          <rect :x="x" :y="30 + y" :width="w" height="80" rx="5" :fill="i === 1 ? '#fff' : '#56331f'" :opacity="i === 1 ? 1 : .78" />
+          <rect v-for="k in 6" :key="k" :x="x + w / 2 - 11 + (k % 2) * 14" :y="40 + y + Math.floor((k - 1) / 2) * 17" width="8" height="9" rx="2" :fill="i === 1 ? '#56331f' : '#ffcf8f'" />
         </template>
       </svg>
       <span class="chip" :class="{ hot: status.hot }">{{ status.text }}</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, dayInMonth, daysBetween } from '../app/utils/dates'
+import { addDays, addMonths, calendarDays, dayInMonth, daysBetween } from '../app/utils/dates'
 import { afterWithholding, isActive, monthEntries, nextPayment, occurrence, parseWon, totalsBy } from '../app/utils/money'
 import { parseBackup } from '../app/utils/backup'
 import type { Recurring } from '../app/utils/types'
@@ -37,6 +37,16 @@ describe('정기결제', () => {
   it('어제 끝낸 결제는 쓰는 중이 아니다', () => {
     expect(isActive(rec({ ends_on: '2026-12-21' }), '2026-12-22')).toBe(false)
     expect(isActive(rec(), '2026-12-22')).toBe(true)
+  })
+})
+describe('달력', () => {
+  it('일요일부터 시작하고 이웃한 달로 앞뒤를 채운다', () => {
+    const d = calendarDays('2026-12')
+    expect([d.length, d[0], d[2], d[34]]).toEqual([35, '2026-11-29', '2026-12-01', '2027-01-02'])
+  })
+  it('네 주나 여섯 주인 달도 그린다', () => {
+    expect(calendarDays('2026-02')).toHaveLength(28)
+    expect(calendarDays('2026-08')).toHaveLength(42)
   })
 })
 describe('가계부', () => {
