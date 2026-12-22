@@ -5,8 +5,8 @@ const route = useRoute()
 const onIncome = computed(() => route.path === '/income')
 const addLabel = computed(() => onIncome.value ? '부수입 입력' : '지출 입력')
 const canAdd = computed(() => ['/', '/ledger', '/income'].includes(route.path))
-// 폰 상태 표시줄 색. 홈은 맨 위 연두색 칸과 이어지게 한다.
-useHead({ meta: [{ name: 'theme-color', content: () => route.path === '/' ? '#cbe070' : '#fafaf6' }] })
+// 폰 상태 표시줄 색. 홈은 맨 위 하늘색 칸과 이어지게 한다.
+useHead({ meta: [{ name: 'theme-color', content: () => route.path === '/' ? '#a9d5fc' : '#f5f9fd' }] })
 const add = () => { store.sheet.value = { kind: onIncome.value ? 'income' : 'expense' } }
 const current = (to: string) => route.path === to ? 'page' : undefined
 

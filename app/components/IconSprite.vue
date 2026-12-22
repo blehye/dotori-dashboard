@@ -21,7 +21,7 @@
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="m5 19 1-4.5L15.5 5l3.5 3.5L9.5 18z"/></symbol>
 <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-acorn" viewBox="0 0 260 220">
-<ellipse cx="130" cy="206" rx="62" ry="8" fill="#00000022"/>
+<ellipse cx="130" cy="206" rx="62" ry="8" style="fill:var(--shade,#00000022)"/>
 <path d="M62 92q-4 62 42 98 14 11 26 18 12-7 26-18 46-36 42-98z" fill="#e0a05c"/>
 <path d="M198 92q4 62-42 98-14 11-26 18-5-3-10-7 54-34 52-109z" fill="#c98445"/>
 <path d="M82 112q2 34 22 58" fill="none" stroke="#f4c78d" stroke-width="9" stroke-linecap="round"/>
