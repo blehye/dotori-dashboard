@@ -21,6 +21,7 @@ export function useSubmit() {
 
 export function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
+  if (/row-level security|permission denied/i.test(m)) return '아직 쓸 수 있는 권한이 없어요. 관리자에게 승인을 부탁해 주세요'
   if (/fetch|network|load failed/i.test(m)) return '인터넷 연결을 확인하고 다시 시도해 주세요'
   if (/jwt|token/i.test(m)) return '로그인이 풀렸어요. 다시 로그인해 주세요'
   return `저장소에서 오류가 났어요: ${m}`

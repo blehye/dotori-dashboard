@@ -77,6 +77,7 @@ function createStore() {
     ready.value = false
     sheet.value = toast.value = null
     useHousing().reset()
+    useMembers().reset()
   }
 
   async function saveExpense(x: New<Expense>, oldDate?: string) {

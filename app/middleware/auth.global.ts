@@ -1,7 +1,12 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   const { client } = useBackend()
-  if (!client) return to.path === '/login' ? navigateTo('/') : undefined
+  const isLogin = to.path === '/login', isWaiting = to.path === '/waiting'
+  if (!client) return isLogin || isWaiting ? navigateTo('/') : undefined
   const { data } = await client.auth.getSession()
-  if (!data.session && to.path !== '/login') return navigateTo('/login')
-  if (data.session && to.path === '/login') return navigateTo('/')
+  if (!data.session) return isLogin ? undefined : navigateTo('/login')
+  let allowed = true
+  try { allowed = await useMembers().allowed(data.session.user.id) }
+  catch { if (isWaiting) return } // 확인하지 못하면 화면은 열어 주고, 데이터는 데이터베이스 규칙이 막는다.
+  if (!allowed) return isWaiting ? undefined : navigateTo('/waiting')
+  if (isLogin || isWaiting) return navigateTo('/')
 })

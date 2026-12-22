@@ -8,6 +8,7 @@
 - **부수입:** 받은 돈과 받을 돈, 3.3% 원천징수 계산, 올해 합계
 - **백업:** 전체 기록을 파일로 내려받고 되돌리기, 30일 휴지통
 - **청약:** LH, SH, 마이홈포털의 수도권 임대 공고를 자동으로 모아 지역·유형·마감일로 보기, 관심 공고, 직장까지의 거리
+- **함께 쓰기:** 아이디로 가입한 사람을 내가 승인하면 각자 자기 기록만 보며 쓸 수 있어요
 
 ## 먼저 둘러보기
 
@@ -27,7 +28,7 @@ npm run dev
 1. 새 프로젝트를 만들어요. 지역은 Seoul을 고르면 빨라요.
 2. **SQL Editor**에 [`supabase/schema.sql`](supabase/schema.sql) 전체를 붙여넣고 **Run**을 눌러요.
 3. **Authentication > Users > Add user > Create new user**에서 내 이메일과 비밀번호로 계정을 만들어요. **Auto Confirm User**를 켜 주세요.
-   계정은 하나만 만들 수 있고, 그 뒤에는 아무도 가입할 수 없어요.
+   **처음 만든 계정이 관리자**가 돼요. 앱 주소를 다른 사람에게 알리기 전에 꼭 먼저 만들어 주세요.
 4. 프로젝트의 **Connect** 창에서 **Project URL**과 **publishable 키**를 복사해 둬요. (키는 **Settings > API Keys**에도 있어요.)
 
 > `secret` 키나 `service_role` 키는 모든 데이터를 볼 수 있는 키예요. 이 앱에는 필요 없으니 어디에도 넣지 마세요.
@@ -60,6 +61,14 @@ SH 공고는 키 없이 나와요. LH와 마이홈포털 공고까지 보려면 
 - **갤럭시:** Chrome으로 주소를 열고 메뉴(⋮)에서 **홈 화면에 추가**
 - **맥북:** Safari의 **파일 > Dock에 추가**, 또는 Chrome 메뉴에서 설치
 
+### 5. 다른 사람과 함께 쓰기 (선택)
+
+1. Supabase의 **Authentication > Sign In / Providers > Email**에서 **Confirm email**을 꺼요. 이메일 없이 아이디로 가입하기 때문에 꺼야 가입할 수 있어요. **Allow new users to sign up**은 켜 둬요.
+2. 앱 주소를 알려주면 상대가 **가입하기**에서 아이디(영문, 숫자 5자 이상)와 비밀번호를 정해요.
+3. 앱의 **설정 > 함께 쓰는 사람**에서 승인해요. 승인하기 전에는 아무것도 읽거나 쓸 수 없어요.
+
+혼자만 쓸 거라면 **Allow new users to sign up**을 꺼 두면 가입 신청도 들어오지 않아요.
+
 ## 업데이트하기
 
 `supabase/schema.sql`이 바뀐 업데이트라면 SQL Editor에서 전체를 한 번 더 실행해 주세요. 기록은 지워지지 않아요.
@@ -68,7 +77,9 @@ SH 공고는 키 없이 나와요. LH와 마이홈포털 공고까지 보려면 
 
 - Supabase 무료 프로젝트는 한동안 쓰지 않으면 멈춰요. 메일이 오면 Supabase에서 다시 켜 주세요.
 - 무료 요금제에는 자동 백업이 없어요. 설정에서 한 달에 한 번 백업을 내려받아 주세요. 백업 파일에는 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요.
-- 비밀번호를 잊으면 Supabase의 **Authentication > Users**에서 다시 정할 수 있어요.
+- 이메일을 받지 않아서 비밀번호 찾기는 없어요. 잊었다면 Supabase의 SQL Editor에서 새로 정해요. 아이디로 가입한 계정의 이메일은 `아이디@id.dotori.invalid`예요.
+  `update auth.users set encrypted_password = extensions.crypt('새 비밀번호', extensions.gen_salt('bf', 10)) where email = '계정 이메일';`
+- 관리자는 데이터베이스 주인이라 Supabase에서 모든 사람의 기록을 볼 수 있어요. 함께 쓰는 사람에게 미리 알려 주세요.
 
 ## 개발
 

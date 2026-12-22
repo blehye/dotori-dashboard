@@ -12,7 +12,7 @@ const onVisible = () => { if (document.visibilityState === 'visible' && !store.s
 const sub = client?.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') { store.reset(); navigateTo('/login') }
 })
-onMounted(() => { store.start(); document.addEventListener('visibilitychange', onVisible) })
+onMounted(() => { store.start(); useMembers().load().catch(() => {}); document.addEventListener('visibilitychange', onVisible) })
 onUnmounted(() => { sub?.data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', onVisible) })
 </script>
 

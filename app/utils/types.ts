@@ -11,6 +11,9 @@ export interface Settings { budget: number | null, last_backup_at: string | null
 /** 청약 화면에서 내가 정한 것. workplace 는 '서울 중구' 같은 시군구 이름 */
 export interface HousingPrefs { workplace: string | null, saved: Notice[] }
 
+export type MemberStatus = 'pending' | 'approved' | 'rejected'
+export interface Member { user_id: string, username: string, status: MemberStatus, is_admin: boolean, created_at: string }
+
 export type New<T> = Omit<T, 'id' | 'created_at' | 'deleted_at'> & { id?: string }
 export type TrashTable = 'expenses' | 'incomes'
 

@@ -14,6 +14,7 @@ const upcoming = computed(() => store.activeRecurring.value
 const earned = computed(() => sum(store.incomes.value.filter(x => !x.pending && monthOf(x.received_on) === month.value)))
 const pending = computed(() => sum(store.incomes.value.filter(x => x.pending)))
 const m = computed(() => Number(month.value.slice(5)))
+const { waiting } = useMembers()
 const housing = useHousing()
 onMounted(housing.load)
 /** 관심 공고를 먼저, 그다음 마감이 가까운 공고 */
@@ -27,6 +28,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
 <template>
   <div class="top"><div><h1>오늘도 알뜰하게</h1><p class="sub">{{ longDate(store.today.value) }}{{ demo ? ', 예시 데이터로 둘러보는 중' : '' }}</p></div></div>
   <p v-if="due" class="warn"><span>한 달 넘게 백업하지 않았어요.</span><button class="btn soft" @click="backup">지금 백업하기</button></p>
+  <p v-if="waiting" class="warn"><span>승인을 기다리는 사람이 {{ waiting }}명 있어요.</span><NuxtLink class="btn soft" style="text-decoration:none" to="/settings">확인하기</NuxtLink></p>
   <section class="hero">
     <svg viewBox="0 0 260 220" aria-hidden="true"><use href="#i-pig" /></svg>
     <div class="t">

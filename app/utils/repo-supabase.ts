@@ -9,7 +9,10 @@ const PAGE = 1000 // Supabase 가 한 번에 돌려주는 최대 줄 수
 
 type Result<T> = { data: T | null, error: { message: string } | null }
 
-async function run<T>(q: PromiseLike<Result<T>>): Promise<T> {
+/** 앱은 새 버전인데 schema.sql 을 아직 다시 실행하지 않은 경우 */
+export const isMissingTable = (e: unknown) => /could not find the table|does not exist/i.test((e as Error).message)
+
+export async function run<T>(q: PromiseLike<Result<T>>): Promise<T> {
   const { data, error } = await q
   if (error) throw new Error(error.message)
   return data as T
@@ -43,8 +46,7 @@ export function supabaseRepo(db: SupabaseClient): Repo {
       return { workplace: prefs?.workplace ?? null, saved: saved.map(x => x.notice) }
     }
     catch (e) {
-      // 앱은 새 버전인데 schema.sql 을 아직 다시 실행하지 않은 경우
-      if (/could not find the table|does not exist/i.test((e as Error).message)) return null
+      if (isMissingTable(e)) return null
       throw e
     }
   }

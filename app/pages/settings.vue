@@ -48,9 +48,11 @@ const bringBack = (i: (typeof items.value)[number]) => run(async () => {
 const housing = useHousing()
 onMounted(housing.load)
 
+const { me } = useMembers()
+
 const password = ref('')
 const changePassword = () => run(async () => {
-  if (password.value.length < 8) throw new FormError('비밀번호는 8자 이상으로 정해 주세요')
+  if (password.value.length < 6) throw new FormError('비밀번호는 6자 이상으로 정해 주세요')
   const { error } = await client!.auth.updateUser({ password: password.value })
   if (error) throw error
   password.value = ''
@@ -98,10 +100,11 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
     </ul>
     <p v-if="!items.length" class="empty">비어 있어요</p>
   </section>
+  <MemberList v-if="me?.is_admin" />
   <section v-if="!demo" class="card stack">
     <h2>계정</h2>
     <form @submit.prevent="changePassword">
-      <label class="fld">새 비밀번호<input v-model="password" type="password" autocomplete="new-password" minlength="8"></label>
+      <label class="fld">새 비밀번호<input v-model="password" type="password" autocomplete="new-password" minlength="6"></label>
       <div class="btns"><button class="btn soft" :disabled="working || !password">비밀번호 바꾸기</button><button type="button" class="btn del" @click="logout">로그아웃</button></div>
     </form>
   </section>

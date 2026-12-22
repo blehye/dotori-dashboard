@@ -61,14 +61,91 @@ create table if not exists public.housing_prefs (
   workplace text check (char_length(workplace) <= 40)
 );
 
--- 본인 데이터만 읽고 쓸 수 있게 한다.
+-- 함께 쓰는 사람. 가입하면 pending 으로 들어오고, 관리자가 approved 로 바꿔야 쓸 수 있다.
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  username text not null check (char_length(username) between 1 and 255),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  is_admin boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- 규칙에서 쓰는 확인 함수. 지금 로그인한 본인의 상태만 알려준다.
+create or replace function public.is_approved() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles where user_id = (select auth.uid()) and status = 'approved')
+$$;
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles where user_id = (select auth.uid()) and status = 'approved' and is_admin)
+$$;
+revoke all on function public.is_approved(), public.is_admin() from public, anon;
+grant execute on function public.is_approved(), public.is_admin() to authenticated;
+
+-- 아이디로 가입하면 앱이 '아이디@id.dotori.invalid' 로 바꿔 보낸다. 메일이 갈 수 없는 주소다.
+create or replace function public.username_of(p_email text) returns text
+language sql immutable set search_path = '' as $$
+  select coalesce(nullif(regexp_replace(p_email, '@id\.dotori\.invalid$', ''), ''), '이름 없음')
+$$;
+revoke all on function public.username_of(text) from public, anon, authenticated;
+
+-- 첫 계정은 관리자, 그 뒤 계정은 승인 대기. 대기가 50명 쌓이면 더 받지 않는다.
+create or replace function public.add_profile() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare first boolean;
+begin
+  perform pg_advisory_xact_lock(hashtext('dotori-profiles'));
+  first := not exists (select 1 from public.profiles where is_admin);
+  if not first and (select count(*) from public.profiles where status = 'pending') >= 50 then
+    raise exception 'Too many pending members';
+  end if;
+  insert into public.profiles (user_id, username, status, is_admin)
+  values (new.id, public.username_of(new.email), case when first then 'approved' else 'pending' end, first)
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+revoke all on function public.add_profile() from public, anon, authenticated;
+
+-- 처음 버전에 있던 한 명 제한을 없애고, 이미 쓰던 계정(가장 먼저 만든 계정)을 관리자로 이어준다.
+drop trigger if exists only_one_owner on auth.users;
+drop function if exists public.only_one_owner();
+drop trigger if exists add_profile on auth.users;
+create trigger add_profile after insert on auth.users
+  for each row execute function public.add_profile();
+insert into public.profiles (user_id, username, status, is_admin, created_at)
+select u.id, public.username_of(u.email), case when f.first then 'approved' else 'pending' end, f.first, u.created_at
+from auth.users u
+cross join lateral (select not exists (select 1 from public.profiles where is_admin)
+  and u.id = (select o.id from auth.users o order by o.created_at, o.id limit 1) as first) f
+on conflict (user_id) do nothing;
+
+-- 관리자가 승인하거나 거절한다. 거절하면 기록은 남지만 더는 읽고 쓸 수 없다.
+create or replace function public.set_member_status(p_user uuid, p_status text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  if p_status not in ('approved', 'rejected') then raise exception 'bad status'; end if;
+  update public.profiles set status = p_status where user_id = p_user and not is_admin;
+  if not found then raise exception 'member not found'; end if;
+end $$;
+revoke all on function public.set_member_status(uuid, text) from public, anon;
+grant execute on function public.set_member_status(uuid, text) to authenticated;
+
+alter table public.profiles enable row level security;
+drop policy if exists "own or admin" on public.profiles;
+create policy "own or admin" on public.profiles for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+
+-- 승인된 사람이 본인 데이터만 읽고 쓸 수 있게 한다.
 do $$
 declare t text;
 begin
   foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "owner only" on public.%I', t);
-    execute format('create policy "owner only" on public.%I for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);
+    execute format('create policy "owner only" on public.%I for all to authenticated using (user_id = (select auth.uid()) and (select public.is_approved())) with check (user_id = (select auth.uid()) and (select public.is_approved()))', t);
     execute format('revoke all on public.%I from anon', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
@@ -92,17 +169,3 @@ begin
 end $$;
 revoke all on function public.change_recurring(uuid, text, bigint, text, smallint, date) from public, anon;
 grant execute on function public.change_recurring(uuid, text, bigint, text, smallint, date) to authenticated;
-
--- 이 앱은 주인 한 명만 써요. 첫 계정이 생긴 뒤에는 아무도 가입할 수 없어요.
-create or replace function public.only_one_owner() returns trigger
-language plpgsql security definer set search_path = '' as $$
-begin
-  if exists (select 1 from auth.users) then
-    raise exception 'This dashboard already has an owner';
-  end if;
-  return new;
-end $$;
-revoke all on function public.only_one_owner() from public, anon, authenticated;
-drop trigger if exists only_one_owner on auth.users;
-create trigger only_one_owner before insert on auth.users
-  for each row execute function public.only_one_owner();
