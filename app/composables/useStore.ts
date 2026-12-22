@@ -5,6 +5,7 @@ export type Sheet =
   | { kind: 'recurring', item?: Recurring }
   | { kind: 'income', item?: Income }
   | { kind: 'budget' }
+  | { kind: 'workplace' }
 
 const TRASH_DAYS = 30
 
@@ -75,6 +76,7 @@ function createStore() {
     settings.value = null
     ready.value = false
     sheet.value = toast.value = null
+    useHousing().reset()
   }
 
   async function saveExpense(x: New<Expense>, oldDate?: string) {

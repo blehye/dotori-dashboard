@@ -1,10 +1,10 @@
-import type { Backup, Expense, Income, Recurring, Repo, Settings } from './types'
+import type { Backup, Expense, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
 import { addDays, addMonths, dayInMonth, firstOf, lastDay, monthOf, parseIso, todayIso } from './dates'
 import { afterWithholding } from './money'
 
 // Supabase 를 연결하기 전에 둘러보는 예시 데이터. 이 브라우저에만 저장된다.
 const KEY = 'dotori-dashboard-demo'
-interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings }
+interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings, housing?: HousingPrefs }
 
 function seed(): Db {
   const today = todayIso(), ym = monthOf(today), now = new Date().toISOString()
@@ -44,6 +44,7 @@ export function demoRepo(): Repo {
   try { db = JSON.parse(localStorage.getItem(KEY) ?? '') as Db }
   catch { db = seed() }
   const save = () => localStorage.setItem(KEY, JSON.stringify(db))
+  const prefs = () => (db.housing ??= { workplace: null, saved: [] })
   const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
   const put = <T extends { id: string }>(list: T[], x: Omit<T, 'id'> & { id?: string }) => {
     const old = list.find(y => y.id === x.id)
@@ -78,12 +79,17 @@ export function demoRepo(): Repo {
     },
     settings: async () => copy(db.settings),
     async saveSettings(x) { Object.assign(db.settings, x); save() },
+    housing: async () => copy(prefs()),
+    async saveWorkplace(area) { prefs().workplace = area; save() },
+    async saveNotice(n) { prefs().saved = [...prefs().saved.filter(x => x.key !== n.key), n]; save() },
+    async unsaveNotice(key) { prefs().saved = prefs().saved.filter(x => x.key !== key); save() },
     exportAll: async (): Promise<Backup> => copy({ app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), ...db }),
     async importAll(b) {
       for (const x of b.expenses) put(db.expenses, x)
       for (const x of b.recurring) put(db.recurring, x)
       for (const x of b.incomes) put(db.incomes, x)
       if (b.settings) db.settings.budget = b.settings.budget
+      if (b.housing) db.housing = b.housing
       save()
     },
   }

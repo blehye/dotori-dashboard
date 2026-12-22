@@ -43,6 +43,7 @@ onUnmounted(() => { sub?.data.subscription.unsubscribe(); document.removeEventLi
     <ExpenseSheet v-if="store.sheet.value.kind === 'expense'" :item="store.sheet.value.item" />
     <RecurringSheet v-else-if="store.sheet.value.kind === 'recurring'" :item="store.sheet.value.item" />
     <IncomeSheet v-else-if="store.sheet.value.kind === 'income'" :item="store.sheet.value.item" />
+    <WorkplaceSheet v-else-if="store.sheet.value.kind === 'workplace'" />
     <BudgetSheet v-else />
   </template>
   <div id="toast" role="status" :hidden="!store.toast.value">

@@ -1,5 +1,5 @@
 -- 도토리 대시보드 데이터베이스 설정
--- Supabase > SQL Editor 에 전체를 붙여넣고 Run 을 한 번 누르세요. 다시 실행해도 안전해요.
+-- Supabase > SQL Editor 에 전체를 붙여넣고 Run 을 한 번 누르세요. 다시 실행해도 안전하고, 기록은 지워지지 않아요.
 
 create table if not exists public.expenses (
   id uuid primary key default gen_random_uuid(),
@@ -48,11 +48,24 @@ create table if not exists public.settings (
   created_at timestamptz not null default now()
 );
 
+-- 청약: 관심 공고(공고 내용을 그대로 저장해 두어 목록에서 사라져도 볼 수 있다)와 직장이 있는 시군구
+create table if not exists public.saved_notices (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  key text not null check (char_length(key) between 1 and 300),
+  notice jsonb not null check (pg_column_size(notice) < 20000),
+  created_at timestamptz not null default now(),
+  primary key (user_id, key)
+);
+create table if not exists public.housing_prefs (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  workplace text check (char_length(workplace) <= 40)
+);
+
 -- 본인 데이터만 읽고 쓸 수 있게 한다.
 do $$
 declare t text;
 begin
-  foreach t in array array['expenses', 'recurring', 'incomes', 'settings'] loop
+  foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "owner only" on public.%I', t);
     execute format('create policy "owner only" on public.%I for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);

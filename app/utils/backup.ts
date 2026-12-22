@@ -11,5 +11,7 @@ export function parseBackup(text: string): Backup {
   if (b?.app !== 'dotori-dashboard') throw new Error('이 앱에서 내려받은 백업 파일이 아니에요')
   if (b.version !== 1) throw new Error('더 새로운 버전의 백업이에요. 앱을 먼저 업데이트해 주세요')
   if (!isRows(b.expenses) || !isRows(b.recurring) || !isRows(b.incomes)) throw new Error('백업 파일의 내용이 빠져 있어요')
+  const h = b.housing
+  if (h && (!Array.isArray(h.saved) || !h.saved.every(n => typeof n?.key === 'string' && typeof n.title === 'string' && Array.isArray(n.areas) && Array.isArray(n.sources)))) throw new Error('백업 파일의 관심 공고를 읽을 수 없어요')
   return b as Backup
 }

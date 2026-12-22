@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Backup, Expense, Income, Recurring, Repo, Settings } from './types'
+import type { Notice } from '#shared/notices'
+import type { Backup, Expense, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
 
 const EXPENSE = 'id,spent_on,name,amount,category,created_at,deleted_at'
 const INCOME = 'id,received_on,name,gross,amount,withheld,pending,category,created_at,deleted_at'
@@ -33,6 +34,21 @@ export function supabaseRepo(db: SupabaseClient): Repo {
     await run(db.from('settings').upsert({ budget: null }, { onConflict: 'user_id', ignoreDuplicates: true }))
     return (await get()) ?? { budget: null, last_backup_at: null }
   }
+  const housing = async (): Promise<HousingPrefs | null> => {
+    try {
+      const [prefs, saved] = await Promise.all([
+        run(db.from('housing_prefs').select('workplace').maybeSingle()) as Promise<{ workplace: string | null } | null>,
+        all<{ notice: Notice }>((a, b) => db.from('saved_notices').select('notice').order('created_at').order('key').range(a, b)),
+      ])
+      return { workplace: prefs?.workplace ?? null, saved: saved.map(x => x.notice) }
+    }
+    catch (e) {
+      // 앱은 새 버전인데 schema.sql 을 아직 다시 실행하지 않은 경우
+      if (/could not find the table|does not exist/i.test((e as Error).message)) return null
+      throw e
+    }
+  }
+  const saveWorkplace = async (workplace: string | null) => { await run(db.from('housing_prefs').upsert({ workplace }, { onConflict: 'user_id' })) }
   const saveSettings = async (x: Partial<Settings>) => { await run(db.from('settings').upsert(x, { onConflict: 'user_id' })) }
 
   return {
@@ -40,6 +56,10 @@ export function supabaseRepo(db: SupabaseClient): Repo {
     recurring,
     settings,
     saveSettings,
+    housing,
+    saveWorkplace,
+    async saveNotice(notice) { await run(db.from('saved_notices').upsert({ key: notice.key, notice }, { onConflict: 'user_id,key' })) },
+    async unsaveNotice(key) { await run(db.from('saved_notices').delete().eq('key', key)) },
     async saveExpense({ id, ...x }) {
       await run(id ? db.from('expenses').update(x).eq('id', id) : db.from('expenses').insert(x))
     },
@@ -68,13 +88,14 @@ export function supabaseRepo(db: SupabaseClient): Repo {
       await run(db.from('incomes').delete().lt('deleted_at', before))
     },
     async exportAll(): Promise<Backup> {
-      const [e, r, i, s] = await Promise.all([
+      const [e, r, i, s, h] = await Promise.all([
         all<Expense>((a, b) => db.from('expenses').select(EXPENSE).order('id').range(a, b)),
         recurring(),
         all<Income>((a, b) => db.from('incomes').select(INCOME).order('id').range(a, b)),
         settings(),
+        housing(),
       ])
-      return { app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s }
+      return { app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s, housing: h }
     },
     async importAll(b) {
       // 정해진 항목만 골라 넣는다. user_id 는 데이터베이스가 지금 로그인한 사람으로 채운다.
@@ -89,6 +110,10 @@ export function supabaseRepo(db: SupabaseClient): Repo {
       await put('recurring', RECURRING, b.recurring)
       await put('incomes', INCOME, b.incomes)
       if (b.settings) await saveSettings({ budget: b.settings.budget })
+      if (b.housing && await housing()) {
+        if (b.housing.workplace) await saveWorkplace(b.housing.workplace)
+        if (b.housing.saved.length) await run(db.from('saved_notices').upsert(b.housing.saved.map(notice => ({ key: notice.key, notice })), { onConflict: 'user_id,key' }))
+      }
     },
   }
 }

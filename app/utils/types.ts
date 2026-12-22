@@ -1,3 +1,5 @@
+import type { Notice } from '#shared/notices'
+
 export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'etc'
 export type IncomeCategory = 'work' | 'sell' | 'post' | 'part' | 'other'
 
@@ -6,13 +8,16 @@ export interface Recurring { id: string, name: string, amount: number, category:
 export interface Income { id: string, received_on: string, name: string, gross: number, amount: number, withheld: boolean, pending: boolean, category: string, created_at?: string, deleted_at?: string | null }
 export interface Settings { budget: number | null, last_backup_at: string | null, created_at?: string }
 
+/** 청약 화면에서 내가 정한 것. workplace 는 '서울 중구' 같은 시군구 이름 */
+export interface HousingPrefs { workplace: string | null, saved: Notice[] }
+
 export type New<T> = Omit<T, 'id' | 'created_at' | 'deleted_at'> & { id?: string }
 export type TrashTable = 'expenses' | 'incomes'
 
 /** 가계부 한 줄. 정기결제에서 자동으로 만들어진 줄은 recurringId 가 있다. */
 export interface Entry { id: string, date: string, name: string, amount: number, category: string, recurringId?: string }
 
-export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null }
+export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null, housing?: HousingPrefs | null }
 
 /** 저장소. Supabase 와 예시 데이터가 같은 모양을 쓴다. */
 export interface Repo {
@@ -30,6 +35,11 @@ export interface Repo {
   purge(before: string): Promise<void>
   settings(): Promise<Settings>
   saveSettings(x: Partial<Settings>): Promise<void>
+  /** 청약용 표를 아직 만들지 않았으면 null */
+  housing(): Promise<HousingPrefs | null>
+  saveWorkplace(area: string | null): Promise<void>
+  saveNotice(n: Notice): Promise<void>
+  unsaveNotice(key: string): Promise<void>
   exportAll(): Promise<Backup>
   importAll(b: Backup): Promise<void>
 }

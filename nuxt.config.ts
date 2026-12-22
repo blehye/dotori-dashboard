@@ -4,6 +4,7 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['@fontsource/jua/index.css', 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css', '~/assets/main.css'],
   runtimeConfig: {
+    dataGoKrKey: '', // NUXT_DATA_GO_KR_KEY. 서버에서만 쓴다.
     public: { supabaseUrl: '', supabaseKey: '' }, // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY
   },
   app: {
@@ -23,6 +24,8 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // 공공기관 사이트가 해외 접속을 막을 수 있어서 서울에서 실행한다.
+  nitro: { vercel: { functions: { regions: ['icn1'], maxDuration: 60 } } },
   typescript: { strict: true },
   telemetry: false,
 })

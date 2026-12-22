@@ -7,7 +7,7 @@
 - **가계부:** 빠른 지출 입력, 날짜별·분류별 차트, 매달 자동으로 들어가는 정기결제
 - **부수입:** 받은 돈과 받을 돈, 3.3% 원천징수 계산, 올해 합계
 - **백업:** 전체 기록을 파일로 내려받고 되돌리기, 30일 휴지통
-- **청약:** 공식 사이트 바로가기 (공고 자동 모으기는 준비 중)
+- **청약:** LH, SH, 마이홈포털의 수도권 임대 공고를 자동으로 모아 지역·유형·마감일로 보기, 관심 공고, 직장까지의 거리
 
 ## 먼저 둘러보기
 
@@ -45,10 +45,24 @@ npm run dev
 | `NUXT_PUBLIC_SUPABASE_URL` | Project URL |
 | `NUXT_PUBLIC_SUPABASE_KEY` | publishable 키 |
 
-### 3. 앱처럼 추가하기
+### 3. 청약 공고 가져오기 (선택)
+
+SH 공고는 키 없이 나와요. LH와 마이홈포털 공고까지 보려면 무료 인증키가 필요해요.
+
+1. [공공데이터포털](https://www.data.go.kr)에 가입하고 두 가지를 **활용신청**해요: [LH 분양임대공고문 조회](https://www.data.go.kr/data/15058530/openapi.do), [마이홈포털 공공주택 모집공고 조회](https://www.data.go.kr/data/15108420/openapi.do)
+2. 마이페이지에서 **일반 인증키**를 복사해요.
+3. Vercel 프로젝트의 **Settings > Environment Variables**에 `NUXT_DATA_GO_KR_KEY`라는 이름으로 넣고 **Redeploy**해요.
+
+공고는 약 3시간마다 새로 가져와요. 신청 자격과 날짜는 꼭 공고 원문에서 확인해 주세요. SH는 공식 RSS에 올라와 있는 최근 글만 가져와요.
+
+### 4. 앱처럼 추가하기
 
 - **갤럭시:** Chrome으로 주소를 열고 메뉴(⋮)에서 **홈 화면에 추가**
 - **맥북:** Safari의 **파일 > Dock에 추가**, 또는 Chrome 메뉴에서 설치
+
+## 업데이트하기
+
+`supabase/schema.sql`이 바뀐 업데이트라면 SQL Editor에서 전체를 한 번 더 실행해 주세요. 기록은 지워지지 않아요.
 
 ## 알아두기
 
@@ -69,6 +83,7 @@ npm run build
 - `app/pages`: 화면. 새 기능은 여기에 화면을 만들고 `app/utils/nav.ts`에 한 줄을 더하면 메뉴에 나와요.
 - `app/composables/useStore.ts`: 화면이 함께 쓰는 데이터와 저장 동작
 - `app/utils/repo-supabase.ts`, `repo-demo.ts`: 실제 저장소와 예시 저장소. 같은 `Repo` 모양을 따라요.
+- `server/api/notices.get.ts`, `shared/notices.ts`: 청약 공고를 가져와 한 모양으로 정리하는 곳
 - `supabase/schema.sql`: 표와 접근 규칙(RLS). 본인 데이터만 읽고 쓸 수 있어요.
 
 ## 라이선스

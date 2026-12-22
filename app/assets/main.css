@@ -85,7 +85,26 @@ input,select{width:100%;min-height:48px;border-radius:14px;border:1.5px solid #c
 .day{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--sub);background:var(--soft);padding:6px 12px;border-radius:10px;margin-top:12px}
 .empty{padding:28px 0;text-align:center;color:var(--sub)}
 
-/* 청약 바로가기, 설정 */
+/* 청약, 설정 */
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{padding:0 16px;border-radius:99px;background:var(--soft);font-weight:600;font-size:15px}
+.pills [aria-pressed=true]{background:var(--ink);color:#fff}
+.filter{display:grid;gap:12px}.filter .bot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.filter select{width:auto;margin-left:auto}
+.homes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card.home{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:104px;position:relative;background:var(--c)}.pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.pic .chip{position:absolute;left:14px;top:14px;background:#fff}.pic .chip.hot{background:#8f2417;color:#fff}
+.like{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.like[aria-pressed=true] svg{fill:var(--coral);stroke:#a83a28}
+.home .b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.home h3{font-size:18px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+dl.f{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}dl.f dt{color:var(--sub)}dl.f dd{font-weight:600;text-align:right}
+.home .btn{margin-top:auto;width:100%;text-decoration:none}
+.home.past .pic{filter:grayscale(1)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+details{border-bottom:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;color:var(--blue)}details[open] summary::after{content:"−"}details p{padding-bottom:14px;font-size:15px;color:var(--sub)}
 .info{background:var(--soft);border-radius:16px;padding:12px 16px;font-size:14px}
 .sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}
 .sw input{appearance:none;width:46px;min-height:28px;height:28px;border-radius:99px;border:0;background:#aab6c9;padding:3px;margin:0;flex:none;cursor:pointer}

@@ -38,3 +38,6 @@ export function monthEntries(ym: string, expenses: Expense[], recurring: Recurri
   })
   return [...own, ...auto].sort((a, b) => b.date.localeCompare(a.date))
 }
+
+/** 28000000 → '2,800만원', 215000 → '21.5만원' */
+export const manwon = (n: number) => `${(Math.round(n / 1000) / 10).toLocaleString('ko-KR')}만원`

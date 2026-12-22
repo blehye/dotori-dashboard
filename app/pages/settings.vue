@@ -28,7 +28,7 @@ async function choose(e: Event) {
 const restore = () => run(async () => {
   await store.repo.importAll(restoreFile.value!.data)
   restoreFile.value = null
-  await Promise.all([store.refresh(), loadTrash()])
+  await Promise.all([store.refresh(), loadTrash(), housing.load()])
   store.say('백업을 되돌렸어요')
 })
 
@@ -45,6 +45,9 @@ const bringBack = (i: (typeof items.value)[number]) => run(async () => {
   store.say(`${i.x.name} 되살렸어요`)
 })
 
+const housing = useHousing()
+onMounted(housing.load)
+
 const password = ref('')
 const changePassword = () => run(async () => {
   if (password.value.length < 8) throw new FormError('비밀번호는 8자 이상으로 정해 주세요')
@@ -59,16 +62,21 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
 <template>
   <div class="top"><div><h1>설정</h1></div></div>
   <section class="card set">
-    <h2>한 달 예산</h2>
+    <h2>내 설정</h2>
     <button class="row" @click="store.sheet.value = { kind: 'budget' }">
       <span class="ic" style="--t:#d3e6ff"><AppIcon name="book" /></span>
       <span class="m"><b>예산</b><span>홈의 막대에 보여요</span></span>
       <b class="num">{{ store.settings.value?.budget ? won(store.settings.value.budget) : '정하기' }}</b><AppIcon name="next" />
     </button>
+    <button class="row" @click="store.sheet.value = { kind: 'workplace' }">
+      <span class="ic" style="--t:#ffd0b0"><AppIcon name="pin" /></span>
+      <span class="m"><b>직장 위치</b><span>청약 공고까지의 거리를 보여줘요</span></span>
+      <b>{{ housing.workplace.value ?? '정하기' }}</b><AppIcon name="next" />
+    </button>
   </section>
   <section class="card stack">
     <h2>백업과 되돌리기</h2>
-    <p class="sub">지출, 정기결제, 부수입을 파일 하나로 내려받아요. 파일에는 내 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요. {{ lastBackup }}</p>
+    <p class="sub">지출, 정기결제, 부수입, 관심 공고를 파일 하나로 내려받아요. 파일에는 내 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요. {{ lastBackup }}</p>
     <div class="btns">
       <button class="btn" :disabled="working" @click="run(download)"><AppIcon name="down" />백업 내려받기</button>
       <label class="btn soft" style="cursor:pointer">백업 파일 고르기<input type="file" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px" @change="choose"></label>

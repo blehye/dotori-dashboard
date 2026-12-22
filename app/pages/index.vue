@@ -14,6 +14,13 @@ const upcoming = computed(() => store.activeRecurring.value
 const earned = computed(() => sum(store.incomes.value.filter(x => !x.pending && monthOf(x.received_on) === month.value)))
 const pending = computed(() => sum(store.incomes.value.filter(x => x.pending)))
 const m = computed(() => Number(month.value.slice(5)))
+const housing = useHousing()
+onMounted(housing.load)
+/** 관심 공고를 먼저, 그다음 마감이 가까운 공고 */
+const closing = computed(() => housing.notices.value
+  .filter(n => n.closes && !housing.isPast(n) && (housing.savedKeys.value.has(n.key) || !n.special))
+  .map(n => ({ n, liked: housing.savedKeys.value.has(n.key), days: daysBetween(store.today.value, n.closes!) }))
+  .sort((a, b) => Number(b.liked) - Number(a.liked) || a.days - b.days).slice(0, 4))
 const backup = () => download().catch(e => store.say(errorText(e)))
 </script>
 
@@ -57,9 +64,23 @@ const backup = () => download().catch(e => store.say(errorText(e)))
       <p v-if="!upcoming.length" class="empty">구독이나 통신비를 한 번만 등록하면 매달 자동으로 들어가요</p>
     </section>
   </div>
-  <section class="card">
-    <div class="head"><h2>최근 내역</h2></div>
-    <ul><EntryRow v-for="e in entries.slice(0, 5)" :key="e.id" :entry="e" /></ul>
-    <p v-if="!entries.length" class="empty">아직 입력한 내역이 없어요</p>
-  </section>
+  <div class="g2 eq">
+    <section class="card">
+      <div class="head"><h2>최근 내역</h2></div>
+      <ul><EntryRow v-for="e in entries.slice(0, 5)" :key="e.id" :entry="e" /></ul>
+      <p v-if="!entries.length" class="empty">아직 입력한 내역이 없어요</p>
+    </section>
+    <section class="card">
+      <div class="head"><h2>곧 마감되는 청약</h2><NuxtLink to="/housing">청약 보기</NuxtLink></div>
+      <ul>
+        <li v-for="{ n, liked, days } in closing" :key="n.key + n.url">
+          <a class="row" style="color:inherit;text-decoration:none" :href="n.url" target="_blank" rel="noopener noreferrer">
+            <span class="dday" :class="{ hot: days <= 3 }">{{ dday(days) }}</span>
+            <span class="m"><b>{{ n.title }}</b><span>{{ liked ? '관심 공고, ' : '' }}{{ n.region }} {{ n.type === '기타' ? n.agency : n.type }}</span></span>
+          </a>
+        </li>
+      </ul>
+      <p v-if="!closing.length" class="empty">{{ housing.loading.value ? '공고를 불러오는 중이에요' : '마감일이 확인된 공고가 없어요' }}</p>
+    </section>
+  </div>
 </template>
