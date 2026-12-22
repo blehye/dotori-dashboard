@@ -1,0 +1,35 @@
+export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'etc'
+export type IncomeCategory = 'work' | 'sell' | 'post' | 'part' | 'other'
+
+export interface Expense { id: string, spent_on: string, name: string, amount: number, category: string, created_at?: string, deleted_at?: string | null }
+export interface Recurring { id: string, name: string, amount: number, category: string, day: number, starts_on: string, ends_on: string | null, created_at?: string }
+export interface Income { id: string, received_on: string, name: string, gross: number, amount: number, withheld: boolean, pending: boolean, category: string, created_at?: string, deleted_at?: string | null }
+export interface Settings { budget: number | null, last_backup_at: string | null, created_at?: string }
+
+export type New<T> = Omit<T, 'id' | 'created_at' | 'deleted_at'> & { id?: string }
+export type TrashTable = 'expenses' | 'incomes'
+
+/** 가계부 한 줄. 정기결제에서 자동으로 만들어진 줄은 recurringId 가 있다. */
+export interface Entry { id: string, date: string, name: string, amount: number, category: string, recurringId?: string }
+
+export interface Backup { app: 'money-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null }
+
+/** 저장소. Supabase 와 예시 데이터가 같은 모양을 쓴다. */
+export interface Repo {
+  expenses(from: string, to: string): Promise<Expense[]>
+  saveExpense(x: New<Expense>): Promise<void>
+  incomes(): Promise<Income[]>
+  saveIncome(x: New<Income>): Promise<void>
+  recurring(): Promise<Recurring[]>
+  addRecurring(x: New<Recurring>): Promise<void>
+  /** from(달의 1일)부터 새 값을 쓴다. 그 전 기록은 바뀌지 않는다. */
+  changeRecurring(id: string, x: Pick<Recurring, 'name' | 'amount' | 'category' | 'day'>, from: string): Promise<void>
+  endRecurring(id: string, endsOn: string | null): Promise<void>
+  setDeleted(table: TrashTable, id: string, deleted: boolean): Promise<void>
+  trash(): Promise<{ expenses: Expense[], incomes: Income[] }>
+  purge(before: string): Promise<void>
+  settings(): Promise<Settings>
+  saveSettings(x: Partial<Settings>): Promise<void>
+  exportAll(): Promise<Backup>
+  importAll(b: Backup): Promise<void>
+}

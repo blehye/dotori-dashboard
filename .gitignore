@@ -1,0 +1,13 @@
+node_modules
+.nuxt
+.output
+.data
+.vercel
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# 앱에서 내려받은 백업 파일에는 내 지출이 들어 있어요
+돈대시보드-백업-*.json

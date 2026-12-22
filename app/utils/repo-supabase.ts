@@ -1,0 +1,94 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Backup, Expense, Income, Recurring, Repo, Settings } from './types'
+
+const EXPENSE = 'id,spent_on,name,amount,category,created_at,deleted_at'
+const INCOME = 'id,received_on,name,gross,amount,withheld,pending,category,created_at,deleted_at'
+const RECURRING = 'id,name,amount,category,day,starts_on,ends_on,created_at'
+const PAGE = 1000 // Supabase 가 한 번에 돌려주는 최대 줄 수
+
+type Result<T> = { data: T | null, error: { message: string } | null }
+
+async function run<T>(q: PromiseLike<Result<T>>): Promise<T> {
+  const { data, error } = await q
+  if (error) throw new Error(error.message)
+  return data as T
+}
+async function all<T>(page: (from: number, to: number) => PromiseLike<Result<unknown>>): Promise<T[]> {
+  const out: T[] = []
+  for (let i = 0; ; i += PAGE) {
+    const rows = await run(page(i, i + PAGE - 1)) as T[]
+    out.push(...rows)
+    if (rows.length < PAGE) return out
+  }
+}
+
+export function supabaseRepo(db: SupabaseClient): Repo {
+  const expenses = (from: string, to: string) => all<Expense>((a, b) => db.from('expenses').select(EXPENSE)
+    .is('deleted_at', null).gte('spent_on', from).lte('spent_on', to).order('spent_on').order('id').range(a, b))
+  const recurring = () => all<Recurring>((a, b) => db.from('recurring').select(RECURRING).order('day').order('id').range(a, b))
+  const settings = async (): Promise<Settings> => {
+    const get = () => run(db.from('settings').select('budget,last_backup_at,created_at').maybeSingle()) as Promise<Settings | null>
+    const s = await get()
+    if (s) return s
+    await run(db.from('settings').upsert({ budget: null }, { onConflict: 'user_id', ignoreDuplicates: true }))
+    return (await get()) ?? { budget: null, last_backup_at: null }
+  }
+  const saveSettings = async (x: Partial<Settings>) => { await run(db.from('settings').upsert(x, { onConflict: 'user_id' })) }
+
+  return {
+    expenses,
+    recurring,
+    settings,
+    saveSettings,
+    async saveExpense({ id, ...x }) {
+      await run(id ? db.from('expenses').update(x).eq('id', id) : db.from('expenses').insert(x))
+    },
+    incomes: () => all<Income>((a, b) => db.from('incomes').select(INCOME).is('deleted_at', null)
+      .order('received_on', { ascending: false }).order('id').range(a, b)),
+    async saveIncome({ id, ...x }) {
+      await run(id ? db.from('incomes').update(x).eq('id', id) : db.from('incomes').insert(x))
+    },
+    async addRecurring({ id: _, ...x }) { await run(db.from('recurring').insert(x)) },
+    async changeRecurring(id, x, from) {
+      await run(db.rpc('change_recurring', { p_id: id, p_name: x.name, p_amount: x.amount, p_category: x.category, p_day: x.day, p_from: from }))
+    },
+    async endRecurring(id, ends_on) { await run(db.from('recurring').update({ ends_on }).eq('id', id)) },
+    async setDeleted(table, id, deleted) {
+      await run(db.from(table).update({ deleted_at: deleted ? new Date().toISOString() : null }).eq('id', id))
+    },
+    async trash() {
+      const [e, i] = await Promise.all([
+        all<Expense>((a, b) => db.from('expenses').select(EXPENSE).not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).order('id').range(a, b)),
+        all<Income>((a, b) => db.from('incomes').select(INCOME).not('deleted_at', 'is', null).order('deleted_at', { ascending: false }).order('id').range(a, b)),
+      ])
+      return { expenses: e, incomes: i }
+    },
+    async purge(before) {
+      await run(db.from('expenses').delete().lt('deleted_at', before))
+      await run(db.from('incomes').delete().lt('deleted_at', before))
+    },
+    async exportAll(): Promise<Backup> {
+      const [e, r, i, s] = await Promise.all([
+        all<Expense>((a, b) => db.from('expenses').select(EXPENSE).order('id').range(a, b)),
+        recurring(),
+        all<Income>((a, b) => db.from('incomes').select(INCOME).order('id').range(a, b)),
+        settings(),
+      ])
+      return { app: 'money-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s }
+    },
+    async importAll(b) {
+      // 정해진 항목만 골라 넣는다. user_id 는 데이터베이스가 지금 로그인한 사람으로 채운다.
+      const put = async (table: string, cols: string, rows: object[]) => {
+        const keys = cols.split(',')
+        for (let i = 0; i < rows.length; i += 500) {
+          const part = rows.slice(i, i + 500).map(r => Object.fromEntries(keys.map(k => [k, (r as Record<string, unknown>)[k] ?? (k === 'created_at' ? b.exportedAt : null)])))
+          await run(db.from(table).upsert(part))
+        }
+      }
+      await put('expenses', EXPENSE, b.expenses)
+      await put('recurring', RECURRING, b.recurring)
+      await put('incomes', INCOME, b.incomes)
+      if (b.settings) await saveSettings({ budget: b.settings.budget })
+    },
+  }
+}

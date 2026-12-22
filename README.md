@@ -1,0 +1,74 @@
+# 돈 대시보드
+
+지출, 정기결제, 부수입을 직접 적고 한눈에 보는 개인용 웹앱이에요. 갤럭시 홈 화면과 맥북 Dock에 앱처럼 추가할 수 있어요.
+
+각자 자기 계정에 복사해서 쓰는 방식이에요. 돈 기록은 GitHub이 아니라 **내 Supabase 데이터베이스**에만 저장되고, 은행이나 카드와는 연결하지 않아요.
+
+- **가계부:** 빠른 지출 입력, 날짜별·분류별 차트, 매달 자동으로 들어가는 정기결제
+- **부수입:** 받은 돈과 받을 돈, 3.3% 원천징수 계산, 올해 합계
+- **백업:** 전체 기록을 파일로 내려받고 되돌리기, 30일 휴지통
+- **청약:** 공식 사이트 바로가기 (공고 자동 모으기는 준비 중)
+
+## 먼저 둘러보기
+
+Node.js 22가 필요해요. 설정 없이 실행하면 예시 데이터로 열려요.
+
+```bash
+npm install
+npm run dev
+```
+
+## 내 앱으로 설치하기
+
+[GitHub](https://github.com), [Supabase](https://supabase.com), [Vercel](https://vercel.com) 무료 계정이 필요해요.
+
+### 1. 데이터베이스 만들기 (Supabase)
+
+1. 새 프로젝트를 만들어요. 지역은 Seoul을 고르면 빨라요.
+2. **SQL Editor**에 [`supabase/schema.sql`](supabase/schema.sql) 전체를 붙여넣고 **Run**을 눌러요.
+3. **Authentication > Users > Add user > Create new user**에서 내 이메일과 비밀번호로 계정을 만들어요. **Auto Confirm User**를 켜 주세요.
+   계정은 하나만 만들 수 있고, 그 뒤에는 아무도 가입할 수 없어요.
+4. 프로젝트 설정에서 **Project URL**과 **publishable 키**를 복사해 둬요.
+
+> `secret` 키나 `service_role` 키는 모든 데이터를 볼 수 있는 키예요. 이 앱에는 필요 없으니 어디에도 넣지 마세요.
+
+### 2. 인터넷에 올리기 (Vercel)
+
+1. 이 저장소를 **Fork**해요.
+2. Vercel에서 **Add New > Project**를 누르고 Fork한 저장소를 골라요.
+3. **Environment Variables**에 두 값을 넣고 **Deploy**를 눌러요.
+
+| 이름 | 값 |
+|---|---|
+| `NUXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NUXT_PUBLIC_SUPABASE_KEY` | publishable 키 |
+
+### 3. 앱처럼 추가하기
+
+- **갤럭시:** Chrome으로 주소를 열고 메뉴(⋮)에서 **홈 화면에 추가**
+- **맥북:** Safari의 **파일 > Dock에 추가**, 또는 Chrome 메뉴에서 설치
+
+## 알아두기
+
+- Supabase 무료 프로젝트는 한동안 쓰지 않으면 멈춰요. 메일이 오면 Supabase에서 다시 켜 주세요.
+- 무료 요금제에는 자동 백업이 없어요. 설정에서 한 달에 한 번 백업을 내려받아 주세요. 백업 파일에는 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요.
+- 비밀번호를 잊으면 Supabase의 **Authentication > Users**에서 다시 정할 수 있어요.
+
+## 개발
+
+Nuxt 4, Vue 3, TypeScript, Supabase(Postgres)로 만들었어요.
+
+```bash
+npm test           # 날짜, 정기결제, 백업 계산 시험
+npm run typecheck
+npm run build
+```
+
+- `app/pages`: 화면. 새 기능은 여기에 화면을 만들고 `app/utils/nav.ts`에 한 줄을 더하면 메뉴에 나와요.
+- `app/composables/useStore.ts`: 화면이 함께 쓰는 데이터와 저장 동작
+- `app/utils/repo-supabase.ts`, `repo-demo.ts`: 실제 저장소와 예시 저장소. 같은 `Repo` 모양을 따라요.
+- `supabase/schema.sql`: 표와 접근 규칙(RLS). 본인 데이터만 읽고 쓸 수 있어요.
+
+## 라이선스
+
+MIT

@@ -1,0 +1,27 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-01',
+  // 로그인한 본인의 데이터만 다루는 앱이라 화면은 브라우저에서만 그린다.
+  ssr: false,
+  css: ['@fontsource/jua/index.css', 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css', '~/assets/main.css'],
+  runtimeConfig: {
+    public: { supabaseUrl: '', supabaseKey: '' }, // NUXT_PUBLIC_SUPABASE_URL, NUXT_PUBLIC_SUPABASE_KEY
+  },
+  app: {
+    head: {
+      htmlAttrs: { lang: 'ko' },
+      title: '돈 대시보드',
+      meta: [
+        { name: 'viewport', content: 'width=device-width,initial-scale=1' },
+        { name: 'theme-color', content: '#dcedff' },
+        { name: 'robots', content: 'noindex' },
+      ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/icon-192.png' },
+      ],
+    },
+  },
+  typescript: { strict: true },
+  telemetry: false,
+})
