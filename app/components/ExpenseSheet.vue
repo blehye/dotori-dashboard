@@ -4,7 +4,7 @@ import type { Expense } from '~/utils/types'
 const props = defineProps<{ item?: Expense }>()
 const store = useStore()
 const amount = ref(props.item?.amount ?? 0)
-const category = ref(props.item?.category ?? 'cafe')
+const category = ref(props.item?.category ?? 'food')
 const name = ref(props.item?.name ?? '')
 // 앞날을 골라 둔 채로 입력하면 오늘로 둔다. 지출은 오늘까지만 적을 수 있다.
 const picked = store.pickedDay.value

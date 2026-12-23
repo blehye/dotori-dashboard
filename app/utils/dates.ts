@@ -34,6 +34,13 @@ export function calendarDays(ym: string): string[] {
   return Array.from({ length: weeks * 7 }, (_, i) => addDays(firstOf(ym), i - lead))
 }
 
+const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+/** 달력에서 방향키로 옮겨 갈 날짜. 방향키가 아니거나 그 달을 벗어나면 null */
+export function arrowDay(iso: string, key: string): string | null {
+  const to = STEPS[key] ? addDays(iso, STEPS[key]) : ''
+  return monthOf(to) === monthOf(iso) ? to : null
+}
+
 export const WEEK = '일월화수목금토'
 export function longDate(iso: string): string {
   const d = parseIso(iso)

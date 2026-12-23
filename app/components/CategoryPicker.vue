@@ -7,7 +7,7 @@ const list = computed(() => props.kind === 'income' ? INCOME_CATEGORIES : EXPENS
 <template>
   <fieldset>
     <legend>{{ legend }}</legend>
-    <div class="cats" :style="kind === 'income' ? 'grid-template-columns:repeat(5,minmax(0,1fr))' : ''">
+    <div class="cats">
       <label v-for="(c, key) in list" :key="key">
         <input v-model="model" type="radio" name="category" :value="key">
         <CategoryTile :category="String(key)" :kind="kind" />{{ c.label }}

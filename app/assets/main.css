@@ -1,6 +1,7 @@
 /* 도토리 대시보드: 하늘색과 남색 두 가지 색, 흰 칸과 얇은 선 */
 :root{color-scheme:light;--bg:#f5f9fd;--card:#fff;--ink:#17223d;--sub:#56627a;--line:#dfe8f1;--field:#8d9ab0;
 --navy:#1f2f55;--sky:#a9d5fc;--on-sky:#14203d;--tint:#e9f3fd;--h0:#f2f8fe;--h1:#d6eafd;--h2:#acd6fb;
+--c0:#e6f2fe;--c1:#c3e1fd;--c2:#94c9f8;--c3:#5b9fe2;--c4:#25589f;
 --pay:#ffd6a3;--on-pay:#3d2200;--red:#c4302b;--r:10px;
 /* 아이폰 노치와 홈 막대가 가리는 폭. 가리는 것이 없는 화면에서는 0 이다. */
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
@@ -76,7 +77,10 @@ main{margin-left:var(--side);padding:calc(24px + var(--sat)) max(32px,var(--sar)
 .cal .won{font-weight:500}.cal .man{display:none}
 .cal .marks{display:grid;gap:3px}
 .cal i{font-style:normal;border-radius:5px;padding:1px 6px;font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal button.h0,.legend .h0{background:var(--h0)}.cal button.h1,.legend .h1{background:var(--h1)}.cal button.h2,.legend .h2{background:var(--h2)}
+.cal button.c0,.legend .c0{background:var(--c0)}.cal button.c1,.legend .c1{background:var(--c1)}.cal button.c2,.legend .c2{background:var(--c2)}.cal button.c3,.legend .c3{background:var(--c3)}.cal button.c4,.legend .c4{background:var(--c4)}
+/* 진한 칸에서도 글자와 고른 표시가 잘 보이게 */
+.cal>.c2:nth-child(7n+1) b{color:#8a1713}.cal>.c3:nth-child(7n+1) b{color:inherit}.cal .c4,.cal>.c4:nth-child(7n+1) b{color:#fff}
+.cal .c4[aria-pressed=true],.cal .c4[aria-pressed=true]:hover{box-shadow:inset 0 0 0 2.5px var(--ink),inset 0 0 0 4px #fff}.cal .c4 .due{box-shadow:0 0 0 1px #ffffff80}
 .pay{background:var(--pay);color:var(--on-pay)}.due{background:var(--navy);color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:13px;color:var(--sub)}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;border:1px solid #00000022}
@@ -229,7 +233,7 @@ label.fld{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--sub)}l
 .amt{position:relative}.amt input{font-size:32px;font-weight:600;letter-spacing:-.02em;min-height:66px;padding-right:46px;text-align:right}.amt span{position:absolute;right:16px;bottom:19px;font-size:18px;color:var(--ink)}
 .plus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.plus button{background:var(--tint);border-radius:8px;font-weight:500;font-size:14px}.plus button:hover{background:var(--h1)}
 fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:500;color:var(--sub);padding:0 0 6px}
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .cats label{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
 .cats .ic{background:none}
 .cats input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}.cats label:has(:checked){background:var(--sky);color:var(--on-sky);font-weight:600;box-shadow:none}.cats label:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
