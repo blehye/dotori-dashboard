@@ -37,7 +37,8 @@ const view = useState<'calendar' | 'bars'>('home-view', () => 'calendar')
 const day = ref(today.value)
 // 날이 바뀌면 오늘로 돌아온다. 어제 골라 둔 날짜로 새 지출이 들어가지 않게 한다.
 watch(today, (now) => { day.value = now })
-watch(day, (d) => { store.pickedDay.value = d }, { immediate: true })
+// 날짜를 고르면서 바로 입력창을 열기도 하므로, 창이 뜨기 전에 값이 들어가도록 곧바로 옮긴다.
+watch(day, (d) => { store.pickedDay.value = d }, { immediate: true, flush: 'sync' })
 onUnmounted(() => { store.pickedDay.value = '' })
 /** 오늘 결제는 이미 가계부에 들어가 있으므로 내일부터만 센다. */
 const payments = computed(() => upcoming.value.filter(x => x.days > 0))
@@ -54,6 +55,11 @@ const dayPayments = computed(() => payments.value.filter(x => x.date === day.val
 const dayClosing = computed(() => closing.value.filter(x => x.n.closes === day.value))
 const dayEmpty = computed(() => !dayEntries.value.length && !dayPayments.value.length && !dayClosing.value.length)
 const dayTotal = computed(() => day.value <= today.value ? won(sum(dayEntries.value)) : dayEmpty.value ? '' : '예정된 일')
+/** 달력에서 아무것도 없는 날을 누르면 바로 지출을 적는다. 앞날에는 지출을 적을 수 없으니 고르기만 한다. */
+function pickDay(date: string) {
+  day.value = date
+  if (dayEmpty.value && date <= today.value) store.sheet.value = { kind: 'expense' }
+}
 const MANY = 5
 const backup = () => download().catch(e => store.say(errorText(e)))
 </script>
@@ -94,7 +100,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
           <button :aria-pressed="view === 'calendar'" @click="view = 'calendar'">달력</button><button :aria-pressed="view === 'bars'" @click="view = 'bars'">막대</button>
         </div>
       </div>
-      <DayCalendar v-if="view === 'calendar'" :ym="month" :entries="entries" :selected="day" :payments="paymentNames" :deadlines="deadlineNames" @pick="day = $event" />
+      <DayCalendar v-if="view === 'calendar'" :ym="month" :entries="entries" :selected="day" :payments="paymentNames" :deadlines="deadlineNames" @pick="pickDay" />
       <DayBars v-else :ym="month" :entries="entries" :selected="day" @pick="day = $event" />
     </section>
     <div class="col">
