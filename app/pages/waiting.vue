@@ -21,8 +21,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="login">
-    <svg class="mascot" aria-hidden="true"><use href="#i-acorn" /></svg>
+  <LoginScene>
     <div class="card" style="text-align:center">
       <h1>{{ me?.status === 'rejected' ? '지금은 쓸 수 없어요' : '승인을 기다리고 있어요' }}</h1>
       <p>{{ me?.status === 'rejected' ? '궁금한 점은 관리자에게 물어봐 주세요.' : `관리자가 ${me?.username ?? '내 아이디'} 계정을 승인하면 바로 쓸 수 있어요.` }}</p>
@@ -30,5 +29,5 @@ async function logout() {
       <button class="btn" :disabled="busy" @click="check">다시 확인하기</button>
       <button class="link" style="justify-content:center;margin:0" @click="logout">로그아웃</button>
     </div>
-  </div>
+  </LoginScene>
 </template>

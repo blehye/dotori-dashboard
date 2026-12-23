@@ -230,11 +230,16 @@ details{border-top:1px solid var(--line)}summary{min-height:48px;display:flex;al
 .guide .warn h2{margin-bottom:4px}
 
 /* 로그인과 승인 대기. 이 두 화면만 하늘색 바탕에 둥근 칸과 Jua 제목을 쓴다. */
-.login{--ink:#1f2b47;--sub:#56627d;--navy:#2b5fd4;min-height:100dvh;display:grid;place-content:center;padding:calc(24px + var(--sat)) var(--px) calc(24px + var(--sab));grid-template-columns:minmax(0,400px);--shade:#6fb0ea;background:#dcedff;color:var(--ink);font:16px/1.5 "Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:normal}
-.login .card{display:grid;gap:16px;border:0;border-radius:24px;padding:28px 24px}.login .mascot{width:180px;height:152px;margin:0 auto -14px;display:block}
-.login h1{font:400 32px/1.15 Jua,"Pretendard Variable",sans-serif;letter-spacing:0;text-align:center}
-.login input{min-height:48px;border:1.5px solid #c3cfe2;border-radius:14px;padding:0 14px}.login label.fld{font-weight:600}
-.login .btn{border-radius:99px;font-weight:700}.login .btn:hover{background:#234fb3}
+.login{--ink:#1f2b47;--sub:#56627d;position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;display:grid;place-content:center;padding:calc(24px + var(--sat)) var(--px) calc(24px + var(--sab));grid-template-columns:minmax(0,400px);background:#dcedff;color:var(--ink);font:16px/1.5 "Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:normal}
+.login .land{position:absolute;inset:auto 0 0;width:100%;height:min(46%,420px);z-index:-1}
+.login .cloud{position:absolute;z-index:-1;width:190px}.login .c1{left:9%;top:15%}.login .c2{right:8%;top:24%;width:240px}.login .c3{left:24%;top:42%;width:110px;opacity:.7}
+.peek{position:relative;width:200px;height:129px;margin:0 auto}.peek svg{position:absolute;inset:0 auto auto 0;width:200px;height:169px}
+.peek .mascot{clip-path:inset(0 0 39px)}.peek .paws{z-index:1;transition:transform .25s ease-out}.peek .paws g{transition:transform .25s ease-out}
+.peek.shy g:first-child{transform:translate(26px,-33px)}.peek.shy g:last-child{transform:translate(-26px,-33px)}
+.login .card{display:grid;gap:16px;border:0;border-radius:28px;padding:32px 28px 16px;box-shadow:0 18px 40px -18px #25589f59}
+.login h1{font:400 32px/1.15 Jua,"Pretendard Variable",sans-serif;letter-spacing:0;text-align:center;margin-bottom:4px}
+.login input{min-height:50px;border:1.5px solid #c9d9ea;border-radius:14px;padding:0 16px;background:#f5f9fd}.login input:focus{outline:0;background:#fff;border-color:var(--navy)}.login label.fld{font-weight:600}
+.login .btn{min-height:50px;border-radius:14px;font-weight:700;margin-top:4px}
 .login .link{color:var(--navy);font-weight:600}
 
 /* 입력창 */
@@ -263,7 +268,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:var(--f2);font-weight:500;
 .stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:860px){
-.login h1{font-size:28px}
+.login h1{font-size:28px}.login .c1{left:-60px;top:7%;width:150px}.login .c2{right:-70px;top:13%;width:170px}.login .c3{display:none}
 #side,.top.wide,.stats.wide,.top .add{display:none}
 body:has(dialog[open]){overflow:hidden}
 main{margin:0;padding:calc(18px + var(--sat)) var(--px) calc(82px + var(--tab-end))}main.adding{padding-bottom:calc(144px + var(--tab-end))}
