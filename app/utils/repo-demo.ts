@@ -82,7 +82,9 @@ export function demoRepo(): Repo {
     save()
   }
   return {
-    expenses: async (from, to) => copy(db.expenses.filter(x => !x.deleted_at && x.spent_on >= from && x.spent_on <= to)),
+    upgraded: async () => true,
+    savings: async () => copy(db.expenses.filter(x => !x.deleted_at && x.kind === 'saving')),
+    expenses: async (from, to) => copy(db.expenses.filter(x => !x.deleted_at && x.kind !== 'saving' && x.spent_on >= from && x.spent_on <= to)),
     saveExpense: async x => put(db.expenses, x),
     incomes: async () => copy(db.incomes.filter(x => !x.deleted_at).sort((a, b) => b.received_on.localeCompare(a.received_on))),
     saveIncome: async x => put(db.incomes, x),
@@ -93,7 +95,7 @@ export function demoRepo(): Repo {
       if (!old) throw new Error('recurring not found')
       if (old.starts_on >= from) return put(db.recurring, { ...old, ...x })
       old.ends_on = addDays(from, -1)
-      put(db.recurring, { ...x, starts_on: from, ends_on: null })
+      put(db.recurring, { ...x, kind: old.kind, starts_on: from, ends_on: null })
     },
     async endRecurring(id, ends_on) { db.recurring.find(r => r.id === id)!.ends_on = ends_on; save() },
     async setDeleted(table, id, deleted) {

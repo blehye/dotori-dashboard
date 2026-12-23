@@ -28,8 +28,8 @@ const cells = computed(() => calendarDays(props.ym).map((date) => {
   const pay = short(props.payments[date]), home = short(props.deadlines[date])
   return {
     date, n, off: false as const, amount, pay, home,
-    heat: amount ? `c${heatOf(amount)}` : '',
-    label: [longDate(date), amount && won(amount), pay && `결제 예정 ${pay}`, home && `청약 마감 ${home}`].filter(Boolean).join(', '),
+    heat: amount > 0 ? `c${heatOf(amount)}` : '',
+    label: [longDate(date), amount && spentWon(amount), pay && `결제 예정 ${pay}`, home && `청약 마감 ${home}`].filter(Boolean).join(', '),
   }
 }))
 const man = (n: number) => n < 1000 ? n.toLocaleString('ko-KR') : `${(Math.round(n / 1000) / 10).toLocaleString('ko-KR')}만`
@@ -42,8 +42,8 @@ const man = (n: number) => n < 1000 ? n.toLocaleString('ko-KR') : `${(Math.round
       <span v-if="c.off" class="off" aria-hidden="true">{{ c.n }}</span>
       <button v-else :class="c.heat" :aria-label="c.label" :aria-pressed="selected === c.date" :data-date="c.date" :tabindex="selected === c.date ? 0 : -1" @click="pick(c.date)">
         <b>{{ c.n }}</b>
-        <span v-if="c.amount" class="won">{{ c.amount.toLocaleString('ko-KR') }}</span>
-        <span v-if="c.amount" class="man">{{ man(c.amount) }}</span>
+        <span v-if="c.amount" class="won">{{ spentWon(c.amount).slice(0, -1) }}</span>
+        <span v-if="c.amount" class="man">{{ c.amount < 0 ? '+' : '' }}{{ man(Math.abs(c.amount)) }}</span>
         <span v-if="c.pay || c.home" class="marks"><i v-if="c.pay" class="pay">{{ c.pay }}</i><i v-if="c.home" class="due">{{ c.home }}</i></span>
       </button>
     </template>

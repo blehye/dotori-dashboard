@@ -12,6 +12,9 @@ create table if not exists public.expenses (
   deleted_at timestamptz
 );
 create index if not exists expenses_user_date on public.expenses (user_id, spent_on);
+-- kind: 쓴 돈(spend), 돌려받아서 쓴 돈에서 빼는 돈(refund), 적금처럼 모은 돈(saving). dating 은 데이트로 쓴 돈
+alter table public.expenses add column if not exists kind text not null default 'spend' check (kind in ('spend', 'refund', 'saving'));
+alter table public.expenses add column if not exists dating boolean not null default false;
 
 -- 금액을 바꾸면 지난 기록이 달라지지 않도록, 기간(starts_on ~ ends_on)을 나눠 새 줄로 저장한다.
 create table if not exists public.recurring (
@@ -25,6 +28,10 @@ create table if not exists public.recurring (
   ends_on date,
   created_at timestamptz not null default now()
 );
+-- every 는 몇 개월마다 내는지, anchor 는 내는 달 가운데 하나(그 달 1일). kind 가 saving 이면 매달 모으는 돈
+alter table public.recurring add column if not exists every smallint not null default 1 check (every between 1 and 12);
+alter table public.recurring add column if not exists anchor date;
+alter table public.recurring add column if not exists kind text not null default 'spend' check (kind in ('spend', 'saving'));
 
 create table if not exists public.incomes (
   id uuid primary key default gen_random_uuid(),
@@ -216,20 +223,22 @@ revoke all on function public.answer_feedback(uuid, text, text) from public, ano
 grant execute on function public.answer_feedback(uuid, text, text) to authenticated;
 
 -- 정기결제 바꾸기: p_from(이번 달 1일)부터 새 값을 쓰고, 그 전 기록은 그대로 둔다.
+drop function if exists public.change_recurring(uuid, text, bigint, text, smallint, date);
 create or replace function public.change_recurring(
-  p_id uuid, p_name text, p_amount bigint, p_category text, p_day smallint, p_from date
+  p_id uuid, p_name text, p_amount bigint, p_category text, p_day smallint, p_from date,
+  p_every smallint default 1, p_anchor date default null
 ) returns void language plpgsql security invoker set search_path = '' as $$
 declare old public.recurring;
 begin
   select * into old from public.recurring where id = p_id for update;
   if not found then raise exception 'recurring not found'; end if;
   if old.starts_on >= p_from then
-    update public.recurring set name = p_name, amount = p_amount, category = p_category, day = p_day where id = p_id;
+    update public.recurring set name = p_name, amount = p_amount, category = p_category, day = p_day, every = p_every, anchor = p_anchor where id = p_id;
   else
     update public.recurring set ends_on = p_from - 1 where id = p_id;
-    insert into public.recurring (name, amount, category, day, starts_on)
-    values (p_name, p_amount, p_category, p_day, p_from);
+    insert into public.recurring (name, amount, category, day, starts_on, every, anchor, kind)
+    values (p_name, p_amount, p_category, p_day, p_from, p_every, p_anchor, old.kind);
   end if;
 end $$;
-revoke all on function public.change_recurring(uuid, text, bigint, text, smallint, date) from public, anon;
-grant execute on function public.change_recurring(uuid, text, bigint, text, smallint, date) to authenticated;
+revoke all on function public.change_recurring(uuid, text, bigint, text, smallint, date, smallint, date) from public, anon;
+grant execute on function public.change_recurring(uuid, text, bigint, text, smallint, date, smallint, date) to authenticated;

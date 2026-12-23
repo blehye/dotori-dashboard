@@ -1,9 +1,11 @@
-import type { Entry, Expense, Feedback, Income, New, Recurring, Settings, StockItem } from '~/utils/types'
+import type { Entry, Expense, Feedback, Income, New, Recurring, RecurringInput, Settings, StockItem } from '~/utils/types'
 
 export type Sheet =
   | { kind: 'expense', item?: Expense }
   | { kind: 'recurring', item?: Recurring }
   | { kind: 'income', item?: Income }
+  /** 모은 돈. 매달 자동으로 적는 것은 auto 에 들어온다. */
+  | { kind: 'saving', item?: Expense, auto?: Recurring }
   | { kind: 'budget' }
   | { kind: 'workplace' }
   | { kind: 'feedback', item: Feedback }
@@ -21,6 +23,9 @@ function createStore() {
   const today = ref(todayIso())
   const months = ref<Record<string, Expense[]>>({})
   const recurring = ref<Recurring[]>([])
+  const savings = ref<Expense[]>([])
+  /** 데이트, 돌려받은 돈, 모은 돈, 몇 개월마다를 쓸 수 있는지 */
+  const upgraded = ref(false)
   const incomes = ref<Income[]>([])
   const settings = ref<Settings | null>(null)
   const ready = ref(false)
@@ -31,8 +36,12 @@ function createStore() {
   const toast = ref<{ text: string, undo?: () => Promise<void> } | null>(null)
 
   const thisMonth = computed(() => monthOf(today.value))
-  const activeRecurring = computed(() => recurring.value.filter(r => isActive(r, today.value)))
-  const entriesOf = (ym: string) => monthEntries(ym, months.value[ym] ?? [], recurring.value, today.value)
+  const payments = computed(() => recurring.value.filter(r => r.kind !== 'saving'))
+  const savingPlans = computed(() => recurring.value.filter(r => r.kind === 'saving'))
+  const activeRecurring = computed(() => payments.value.filter(r => isActive(r, today.value)))
+  const activeSavings = computed(() => savingPlans.value.filter(r => isActive(r, today.value)))
+  const entriesOf = (ym: string) => monthEntries(ym, months.value[ym] ?? [], payments.value, today.value)
+  const savingsOf = (ym: string) => monthEntries(ym, savings.value, savingPlans.value, today.value)
 
   let timer: ReturnType<typeof setTimeout> | undefined
   function say(text: string, undo?: () => Promise<void>) {
@@ -48,6 +57,8 @@ function createStore() {
   }
 
   async function loadMonth(ym: string) { months.value[ym] = await repo.expenses(firstOf(ym), lastOf(ym)) }
+  const loadSavings = async () => { savings.value = await repo.savings() }
+  const loadUpgraded = async () => { upgraded.value = await repo.upgraded() }
   const loadIncomes = async () => { incomes.value = await repo.incomes() }
   const loadRecurring = async () => { recurring.value = await repo.recurring() }
   const loadSettings = async () => { settings.value = await repo.settings() }
@@ -63,7 +74,7 @@ function createStore() {
     today.value = todayIso()
     const want = new Set([...Object.keys(months.value), thisMonth.value, addMonths(thisMonth.value, -1)])
     try {
-      await Promise.all([...[...want].map(loadMonth), loadIncomes(), loadRecurring(), loadSettings()])
+      await Promise.all([...[...want].map(loadMonth), loadUpgraded(), loadSavings(), loadIncomes(), loadRecurring(), loadSettings()])
       loadError.value = ''
       ready.value = true
     }
@@ -81,6 +92,8 @@ function createStore() {
   function reset() {
     months.value = {}
     recurring.value = []
+    savings.value = []
+    upgraded.value = false
     incomes.value = []
     settings.value = null
     ready.value = false
@@ -93,24 +106,24 @@ function createStore() {
 
   async function saveExpense(x: New<Expense>, oldDate?: string) {
     await repo.saveExpense(x)
-    await reload(...[...new Set([monthOf(x.spent_on), monthOf(oldDate ?? x.spent_on)])].map(loadMonth))
+    await reload(...x.kind === 'saving' ? [loadSavings()] : [...new Set([monthOf(x.spent_on), monthOf(oldDate ?? x.spent_on)])].map(loadMonth))
     say(`${x.name} ${won(x.amount)} 저장했어요`)
   }
   async function removeExpense(x: Expense) {
-    const set = async (gone: boolean) => { await repo.setDeleted('expenses', x.id, gone); await reload(loadMonth(monthOf(x.spent_on))) }
+    const set = async (gone: boolean) => { await repo.setDeleted('expenses', x.id, gone); await reload(x.kind === 'saving' ? loadSavings() : loadMonth(monthOf(x.spent_on))) }
     await set(true)
     say(`${x.name} 삭제했어요`, () => set(false))
   }
-  async function saveRecurring(x: Pick<Recurring, 'name' | 'amount' | 'category' | 'day'>, id?: string) {
+  async function saveRecurring(x: RecurringInput, id?: string, kind: 'spend' | 'saving' = 'spend') {
     if (id) await repo.changeRecurring(id, x, firstOf(thisMonth.value))
-    else await repo.addRecurring({ ...x, starts_on: firstOf(thisMonth.value), ends_on: null })
+    else await repo.addRecurring({ ...x, kind, starts_on: firstOf(thisMonth.value), ends_on: null })
     await reload(loadRecurring())
-    say(`${x.name} 매달 ${x.day}일로 저장했어요`)
+    say(`${x.name} ${everyLabel(x.every)} ${x.day}일로 저장했어요`)
   }
   async function removeRecurring(x: Recurring) {
     const end = async (d: string | null) => { await repo.endRecurring(x.id, d); await reload(loadRecurring()) }
     await end(addDays(today.value, -1))
-    say(`${x.name} 결제를 끝냈어요`, () => end(x.ends_on))
+    say(x.kind === 'saving' ? `${x.name} 자동으로 적기를 껐어요` : `${x.name} 결제를 끝냈어요`, () => end(x.ends_on))
   }
   async function saveIncome(x: New<Income>) {
     await repo.saveIncome(x)
@@ -142,18 +155,21 @@ function createStore() {
   function openEntry(e: Entry) {
     if (e.recurringId) {
       const item = recurring.value.find(r => r.id === e.recurringId)
-      if (item && isActive(item, today.value)) sheet.value = { kind: 'recurring', item }
+      if (item && isActive(item, today.value)) sheet.value = item.kind === 'saving' ? { kind: 'saving', auto: item } : { kind: 'recurring', item }
+      else if (item?.kind === 'saving') say('지금은 끈 자동 기록이에요. 지난 기록은 그대로 남아요')
       else say('지난 정기결제 기록이에요. 지금 내는 결제는 정기결제 목록에서 고칠 수 있어요')
     }
     else {
+      const saved = savings.value.find(x => x.id === e.id)
       const item = months.value[monthOf(e.date)]?.find(x => x.id === e.id)
-      if (item) sheet.value = { kind: 'expense', item }
+      if (saved) sheet.value = { kind: 'saving', item: saved }
+      else if (item) sheet.value = { kind: 'expense', item }
     }
   }
 
   return {
-    repo, today, thisMonth, months, recurring, activeRecurring, incomes, settings, ready, loadError, sheet, pickedDay, toast,
-    entriesOf, say, undoLast, refresh, start, openMonth, reset, loadSettings, closeSheet: () => { sheet.value = null },
+    repo, today, thisMonth, months, recurring, activeRecurring, activeSavings, upgraded, incomes, settings, ready, loadError, sheet, pickedDay, toast,
+    entriesOf, savingsOf, say, undoLast, refresh, start, openMonth, reset, loadSettings, closeSheet: () => { sheet.value = null },
     saveExpense, removeExpense, saveRecurring, removeRecurring, saveIncome, removeIncome, receiveIncome, saveBudget, openEntry,
   }
 }

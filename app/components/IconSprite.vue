@@ -15,6 +15,7 @@
 <symbol id="i-tel" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M11 17.5h2"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l1 11.5h-15zM9 11V7a3 3 0 0 1 6 0v4"/></symbol>
 <symbol id="i-life" viewBox="0 0 24 24"><path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 9.500 12 5l8 4.500M5 20h14M7 10v7M12 10v7M17 10v7"/></symbol>
 <symbol id="i-etc" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.5"/></symbol>
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8 9.5 2 5.5 2-5.5 2 5.5 2-5.5M7.5 12h9"/></symbol>
 <symbol id="i-lap" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/></symbol>

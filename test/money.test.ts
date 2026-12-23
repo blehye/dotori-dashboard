@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, addMonths, arrowDay, calendarDays, dayInMonth, daysBetween } from '../app/utils/dates'
-import { afterWithholding, heatOf, isActive, monthEntries, nextPayment, occurrence, parseWon, totalsBy } from '../app/utils/money'
+import { afterWithholding, everyLabel, heatOf, isActive, monthEntries, nextPayment, occurrence, parseWon, perMonth, spentWon, sum, totalsBy } from '../app/utils/money'
 import { parseBackup } from '../app/utils/backup'
 import type { Recurring } from '../app/utils/types'
 
@@ -38,6 +38,40 @@ describe('정기결제', () => {
     expect(isActive(rec({ ends_on: '2026-12-21' }), '2026-12-22')).toBe(false)
     expect(isActive(rec(), '2026-12-22')).toBe(true)
   })
+})
+describe('몇 개월마다 내는 결제', () => {
+  const rent = rec({ name: '월세', amount: 1500000, day: 5, every: 3, anchor: '2027-01-01', starts_on: '2026-12-01' })
+  it('내는 달에만 들어간다', () => {
+    const paid = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2028-01'].map(m => occurrence(rent, m, '2028-12-31'))
+    expect(paid).toEqual([null, '2027-01-05', null, null, '2027-04-05', '2028-01-05'])
+  })
+  it('기준 달보다 앞선 달도 간격을 지킨다', () => {
+    const r = rec({ day: 5, every: 3, anchor: '2027-01-01', starts_on: '2026-01-01' })
+    expect(['2026-10', '2026-11', '2026-12'].map(m => occurrence(r, m, '2028-12-31'))).toEqual(['2026-10-05', null, null])
+  })
+  it('다음 결제일을 해를 넘겨 찾는다', () => {
+    expect(nextPayment(rent, '2026-12-23')).toBe('2027-01-05')
+    expect(nextPayment(rent, '2027-01-05')).toBe('2027-01-05')
+    expect(nextPayment(rent, '2027-01-06')).toBe('2027-04-05')
+    expect(nextPayment(rec({ day: 1, every: 12, anchor: '2026-12-01' }), '2026-12-23')).toBe('2027-12-01')
+  })
+  it('한 달 몫과 간격 이름', () => {
+    expect([perMonth(rent), perMonth(rec())]).toEqual([500000, 1000])
+    expect([everyLabel(), everyLabel(3), everyLabel(12)]).toEqual(['매달', '3개월마다', '1년마다'])
+  })
+})
+describe('돌려받은 돈', () => {
+  const l = monthEntries('2026-12', [
+    { id: 'a', spent_on: '2026-12-03', name: '교통카드', amount: 60000, category: 'bus' },
+    { id: 'b', spent_on: '2026-12-18', name: 'K-패스 환급', amount: 15000, category: 'bus', kind: 'refund' },
+    { id: 'c', spent_on: '2026-12-20', name: '파스타', amount: 68000, category: 'food', dating: true },
+  ], [], '2026-12-23')
+  it('쓴 돈과 분류 합계에서 뺀다', () => {
+    expect(sum(l)).toBe(113000)
+    expect(totalsBy(l)).toEqual([{ category: 'food', amount: 68000 }, { category: 'bus', amount: 45000, back: 15000 }])
+  })
+  it('데이트 표시를 가계부 줄까지 옮긴다', () => expect(l.filter(e => e.dating).map(e => e.name)).toEqual(['파스타']))
+  it('돌려받은 금액 앞에는 + 를 붙인다', () => expect([spentWon(-15000), spentWon(60000)]).toEqual(['+15,000원', '60,000원']))
 })
 describe('달력', () => {
   it('일요일부터 시작하고 이웃한 달로 앞뒤를 채운다', () => {

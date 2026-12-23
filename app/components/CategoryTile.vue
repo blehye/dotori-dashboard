@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const props = defineProps<{ category: string, kind?: 'expense' | 'income' }>()
+import type { CategoryKind } from '~/utils/categories'
+
+const props = defineProps<{ category: string, kind?: CategoryKind }>()
 const c = computed(() => categoryOf(props.category, props.kind))
 </script>
 

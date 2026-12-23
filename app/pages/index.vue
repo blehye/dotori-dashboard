@@ -54,7 +54,7 @@ const dayEntries = computed(() => entries.value.filter(e => e.date === day.value
 const dayPayments = computed(() => payments.value.filter(x => x.date === day.value))
 const dayClosing = computed(() => closing.value.filter(x => x.n.closes === day.value))
 const dayEmpty = computed(() => !dayEntries.value.length && !dayPayments.value.length && !dayClosing.value.length)
-const dayTotal = computed(() => day.value <= today.value ? won(sum(dayEntries.value)) : dayEmpty.value ? '' : '예정된 일')
+const dayTotal = computed(() => day.value <= today.value ? spentWon(sum(dayEntries.value)) : dayEmpty.value ? '' : '예정된 일')
 /** 달력에서 아무것도 없는 날을 누르면 바로 지출을 적는다. 앞날에는 지출을 적을 수 없으니 고르기만 한다. */
 function pickDay(date: string) {
   day.value = date
@@ -107,9 +107,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
       <section class="card" aria-live="polite">
         <div class="head"><h2>{{ longDate(day) }}</h2><b class="num">{{ dayTotal }}</b></div>
         <ul class="lines">
-          <li v-for="e in dayEntries" :key="e.id">
-            <button class="row" @click="store.openEntry(e)"><span class="m"><b>{{ e.name }}</b><span>{{ categoryOf(e.category).label }}{{ e.recurringId ? ', 매달 자동' : '' }}</span></span><span class="num">{{ won(e.amount) }}</span></button>
-          </li>
+          <EntryRow v-for="e in dayEntries" :key="e.id" :entry="e" plain />
           <li v-for="{ r } in dayPayments" :key="r.id">
             <button class="row" @click="store.sheet.value = { kind: 'recurring', item: r }"><span class="m"><b>{{ r.name }}</b><span>결제 예정</span></span><span class="num">{{ won(r.amount) }}</span></button>
           </li>
@@ -139,7 +137,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
         <li v-for="{ r, date, days } in upcoming.slice(0, 4)" :key="r.id">
           <button class="row" @click="store.sheet.value = { kind: 'recurring', item: r }">
             <span class="dday" :class="{ hot: days <= 3 }">{{ dday(days) }}</span>
-            <span class="m"><b>{{ r.name }}</b><span>{{ longDate(date) }}</span></span><span class="num">{{ won(r.amount) }}</span>
+            <span class="m"><b>{{ r.name }}</b><span>{{ longDate(date) }}{{ (r.every ?? 1) > 1 ? `, ${everyLabel(r.every)}` : '' }}</span></span><span class="num">{{ won(r.amount) }}</span>
           </button>
         </li>
       </ul>

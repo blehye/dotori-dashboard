@@ -17,6 +17,10 @@ export function addMonths(ym: string, n: number): string {
   const [y, m] = ym.split('-').map(Number) as [number, number]
   return toIso(new Date(y, m - 1 + n, 1)).slice(0, 7)
 }
+export function monthsBetween(from: string, to: string): number {
+  const n = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7))
+  return n(to) - n(from)
+}
 export function lastDay(ym: string): number {
   const [y, m] = ym.split('-').map(Number) as [number, number]
   return new Date(y, m, 0).getDate()
