@@ -102,7 +102,7 @@ function createStock() {
   }
   async function addWish(x: Pick<Wish, 'kind' | 'category' | 'name' | 'price'>) {
     await setWish({ ...x, id: crypto.randomUUID(), bought: null, created_at: new Date().toISOString() })
-    store.say(`${x.name} ${WAIT_DAYS}일 동안 고민해 봐요`)
+    store.say(`${x.name} 고민 목록에 넣었어요`)
   }
   async function skip(w: Wish) {
     await setWish({ ...w, bought: false })

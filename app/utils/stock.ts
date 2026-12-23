@@ -1,5 +1,5 @@
 import type { StockItem, Wish } from './types'
-import { addDays, addMonths, daysBetween, toIso } from './dates'
+import { addMonths, toIso } from './dates'
 
 export interface StockKind { label: string, icon: string, about: string, /** 1개 남으면 살 때라고 알려준다 */ restock?: boolean, /** 하나씩 따로 적고 분류로 나눈다 */ groups?: Record<string, { label: string, icon: string }>, example: string }
 
@@ -18,9 +18,11 @@ export const knownKinds = (saved: string[]) => Object.keys(STOCK_KINDS).filter(k
 /** 다시 살 때가 됐는지. 하나만 있으면 되는 물건은 다 썼을 때만 알려준다. */
 export const isLow = (i: StockItem) => !!kindOf(i.kind).restock && i.qty <= (i.keep_one ? 0 : 1)
 
-export const WAIT_DAYS = 3
-/** 고민할 날이 며칠 남았는지. 0 이하면 다 지났다. */
-export const waitLeft = (w: Pick<Wish, 'created_at'>, today: string) => daysBetween(today, addDays(toIso(new Date(w.created_at)), WAIT_DAYS))
+/** 고민 목록에 적은 날. 올해가 아니면 연도도 붙인다. */
+export function addedOn(w: Pick<Wish, 'created_at'>, today: string): string {
+  const [y, m, d] = toIso(new Date(w.created_at)).split('-').map(Number)
+  return `${y === Number(today.slice(0, 4)) ? '' : `${y}년 `}${m}월 ${d}일 등록`
+}
 export const savedMoney = (list: Wish[]) => list.filter(w => w.bought === false).reduce((t, w) => t + w.price, 0)
 
 /** 유통기한(YYYY-MM)을 읽기 쉽게. 두 달 안이면 near */

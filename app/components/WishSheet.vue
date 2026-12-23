@@ -29,7 +29,7 @@ const save = () => submit(async () => {
       <label class="fld">이름<input v-model="name" autocomplete="off" maxlength="60" placeholder="사고 싶은 것"></label>
       <AmountField v-model="price" label="가격" />
       <p v-if="error" class="err" role="alert">{{ error }}</p>
-      <div class="act"><button class="btn" :disabled="busy">{{ WAIT_DAYS }}일 고민하기</button></div>
+      <div class="act"><button class="btn" :disabled="busy">고민 목록에 넣기</button></div>
     </form>
   </AppSheet>
 </template>

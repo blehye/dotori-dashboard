@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NAV, orderNav } from '../app/utils/nav'
-import { expiry, isLow, knownKinds, ownText, savedMoney, waitLeft } from '../app/utils/stock'
+import { addedOn, expiry, isLow, knownKinds, ownText, savedMoney } from '../app/utils/stock'
 import { parseBackup } from '../app/utils/backup'
 import type { StockItem, Wish } from '../app/utils/types'
 
@@ -35,10 +35,10 @@ describe('창고', () => {
     expect(ownText(list, 'need', null, '샴푸')).toBe('생필품 1가지 있어요')
     expect(ownText(list, 'cosmetic', 'lip')).toBe('립 2개 있어요')
   })
-  it('3일을 고민하고, 안 산 것만 모은 돈으로 센다', () => {
+  it('적은 날을 보여주고, 안 산 것만 모은 돈으로 센다', () => {
     const w = wish({ created_at: new Date(2026, 11, 20, 23).toISOString() })
-    expect(waitLeft(w, '2026-12-20')).toBe(3)
-    expect(waitLeft(w, '2026-12-23')).toBe(0)
+    expect(addedOn(w, '2026-12-23')).toBe('12월 20일 등록')
+    expect(addedOn(w, '2027-01-02')).toBe('2026년 12월 20일 등록')
     expect(savedMoney([wish({ bought: false }), wish({ bought: true }), wish({})])).toBe(1000)
   })
   it('창고가 없던 예전 백업도 읽고, 망가진 창고는 거절한다', () => {
