@@ -8,6 +8,7 @@ export const EXPENSE_CATEGORIES: Record<string, Category> = {
   tel: { label: '통신', icon: 'tel' },
   bag: { label: '쇼핑', icon: 'bag' },
   life: { label: '생활·건강', icon: 'life' },
+  event: { label: '경조사', icon: 'gift' },
   etc: { label: '기타', icon: 'etc' },
 }
 export const INCOME_CATEGORIES: Record<string, Category> = {

@@ -100,7 +100,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
           <button :aria-pressed="view === 'calendar'" @click="view = 'calendar'">달력</button><button :aria-pressed="view === 'bars'" @click="view = 'bars'">막대</button>
         </div>
       </div>
-      <DayCalendar v-if="view === 'calendar'" :ym="month" :entries="entries" :selected="day" :payments="paymentNames" :deadlines="deadlineNames" @pick="pickDay" />
+      <DayCalendar v-if="view === 'calendar'" :ym="month" :entries="entries" :selected="day" :payments="paymentNames" :deadlines="deadlineNames" @pick="pickDay" @move="day = $event" />
       <DayBars v-else :ym="month" :entries="entries" :selected="day" @pick="day = $event" />
     </section>
     <div class="col">

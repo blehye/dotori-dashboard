@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, calendarDays, dayInMonth, daysBetween } from '../app/utils/dates'
-import { afterWithholding, isActive, monthEntries, nextPayment, occurrence, parseWon, totalsBy } from '../app/utils/money'
+import { addDays, addMonths, arrowDay, calendarDays, dayInMonth, daysBetween } from '../app/utils/dates'
+import { afterWithholding, heatOf, isActive, monthEntries, nextPayment, occurrence, parseWon, totalsBy } from '../app/utils/money'
 import { parseBackup } from '../app/utils/backup'
 import type { Recurring } from '../app/utils/types'
 
@@ -47,6 +47,14 @@ describe('달력', () => {
   it('네 주나 여섯 주인 달도 그린다', () => {
     expect(calendarDays('2026-02')).toHaveLength(28)
     expect(calendarDays('2026-08')).toHaveLength(42)
+  })
+  it('방향키로 하루나 한 주씩 옮기고 그 달을 벗어나지 않는다', () => {
+    expect(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map(k => arrowDay('2026-12-15', k)))
+      .toEqual(['2026-12-14', '2026-12-16', '2026-12-08', '2026-12-22'])
+    expect([arrowDay('2026-12-01', 'ArrowLeft'), arrowDay('2026-12-28', 'ArrowDown'), arrowDay('2026-12-15', 'Enter')]).toEqual([null, null, null])
+  })
+  it('쓴 돈에 따라 색을 다섯 단계로 나눈다', () => {
+    expect([9999, 10000, 30000, 50000, 99999, 100000, 700000].map(heatOf)).toEqual([0, 1, 2, 3, 3, 4, 4])
   })
 })
 describe('가계부', () => {

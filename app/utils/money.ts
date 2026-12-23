@@ -39,5 +39,9 @@ export function monthEntries(ym: string, expenses: Expense[], recurring: Recurri
   return [...own, ...auto].sort((a, b) => b.date.localeCompare(a.date))
 }
 
+/** 달력 칸의 색 단계. 마지막 단계는 그 이상 전부 */
+export const HEAT = [[10000, '1만원 미만'], [30000, '3만원 미만'], [50000, '5만원 미만'], [100000, '10만원 미만'], [Infinity, '10만원 이상']] as const
+export const heatOf = (amount: number) => HEAT.findIndex(([under]) => amount < under)
+
 /** 28000000 → '2,800만원', 215000 → '21.5만원' */
 export const manwon = (n: number) => `${(Math.round(n / 1000) / 10).toLocaleString('ko-KR')}만원`

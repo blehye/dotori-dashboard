@@ -1,6 +1,6 @@
 import type { Notice } from '#shared/notices'
 
-export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'etc'
+export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'event' | 'etc'
 export type IncomeCategory = 'work' | 'sell' | 'post' | 'part' | 'other'
 
 export interface Expense { id: string, spent_on: string, name: string, amount: number, category: string, created_at?: string, deleted_at?: string | null }
