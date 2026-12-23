@@ -47,7 +47,7 @@ const SITES = [
 </script>
 
 <template>
-  <div class="top">
+  <div class="top links">
     <div>
       <h1>청약</h1>
       <p v-if="demo" class="sub">아래 공고는 모두 지어낸 예시예요</p>
