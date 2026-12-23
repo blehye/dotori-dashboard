@@ -1,7 +1,13 @@
 /* 도토리 대시보드: 하늘색과 남색 두 가지 색, 흰 칸과 얇은 선 */
 :root{color-scheme:light;--bg:#f5f9fd;--card:#fff;--ink:#17223d;--sub:#56627a;--line:#dfe8f1;--field:#8d9ab0;
 --navy:#1f2f55;--sky:#a9d5fc;--on-sky:#14203d;--tint:#e9f3fd;--h0:#f2f8fe;--h1:#d6eafd;--h2:#acd6fb;
---pay:#ffd6a3;--on-pay:#3d2200;--red:#c4302b;--r:10px}
+--pay:#ffd6a3;--on-pay:#3d2200;--red:#c4302b;--r:10px;
+/* 아이폰 노치와 홈 막대가 가리는 폭. 가리는 것이 없는 화면에서는 0 이다. */
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+--side:calc(208px + var(--sal));--px:max(16px,var(--sal),var(--sar));--tab-end:max(10px,var(--sab))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 윈도우의 굵은 스크롤바를 얇게 */
+@media(hover:hover){html,.sheet,#side{scrollbar-width:thin;scrollbar-color:#a9b8cb transparent}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
@@ -16,14 +22,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sub{color:var(--sub);font-size:14px}.num{white-space:nowrap}
 
 /* 틀 */
-#side{position:fixed;inset:0 auto 0 0;width:208px;background:var(--card);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--card);border-right:1px solid var(--line);padding:calc(22px + var(--sat)) 14px calc(22px + var(--sab)) calc(14px + var(--sal));display:flex;flex-direction:column;gap:20px;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;padding:0 8px;white-space:nowrap}
 .logo svg{width:34px;height:29px;flex:none}
 #side nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--sub);font-weight:500;text-decoration:none}
 #side nav a:hover{background:var(--tint)}
 #side nav a[aria-current]{background:var(--navy);color:#fff;font-weight:600}
 #side .note{margin-top:auto;background:var(--tint);border-radius:8px;padding:12px;font-size:13px;color:var(--sub)}
-main{margin-left:208px;padding:24px 32px 36px}
+main{margin-left:var(--side);padding:calc(24px + var(--sat)) max(32px,var(--sar)) calc(36px + var(--sab)) 32px}
 .wrap{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top>div:first-child{flex:1 1 200px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:8px;background:var(--navy);color:#fff;font-size:16px;font-weight:600;white-space:nowrap;text-decoration:none}
@@ -118,6 +124,11 @@ button.cat{min-height:44px;margin:0 -10px;padding:0 10px;width:calc(100% + 20px)
 .month b{min-width:96px;text-align:center}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
 input,select{width:100%;min-height:46px;border-radius:8px;border:1px solid var(--field);background:#fff;padding:0 12px;font-size:16px}
+/* 기기마다 다른 기본 모양을 하나로 맞춘다. */
+select{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2317223d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center}
+input[type=search]{appearance:none}
+/* 아이폰의 날짜 칸은 옆 칸을 밀고 나오고 글자가 가운데로 간다. */
+@supports(-webkit-touch-callout:none){input[type=date]{appearance:none;display:flex;align-items:center}input::-webkit-date-and-time-value{margin:0;text-align:left}}
 .tools input{flex:1 1 160px}.tools select{flex:0 1 150px;width:auto}
 
 /* 청약, 설정 */
@@ -151,9 +162,10 @@ details{border-top:1px solid var(--line)}summary{min-height:48px;display:flex;al
 .err{color:#96271b;font-weight:500}
 .warn{background:#fff3df;border:1px solid var(--pay);border-radius:var(--r);padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .warn .btn.soft{background:#fff}
+.hint{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}.hint p{flex:1 1 220px}.hint .link{margin-left:auto}
 
 /* 로그인과 승인 대기. 이 두 화면만 하늘색 바탕에 둥근 칸과 Jua 제목을 쓴다. */
-.login{--ink:#1f2b47;--sub:#56627d;--navy:#2b5fd4;min-height:100dvh;display:grid;place-content:center;padding:24px 16px;grid-template-columns:minmax(0,400px);--shade:#6fb0ea;background:#dcedff;color:var(--ink);font:16px/1.5 "Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:normal}
+.login{--ink:#1f2b47;--sub:#56627d;--navy:#2b5fd4;min-height:100dvh;display:grid;place-content:center;padding:calc(24px + var(--sat)) var(--px) calc(24px + var(--sab));grid-template-columns:minmax(0,400px);--shade:#6fb0ea;background:#dcedff;color:var(--ink);font:16px/1.5 "Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:normal}
 .login .card{display:grid;gap:16px;border:0;border-radius:24px;padding:28px 24px}.login .mascot{width:180px;height:152px;margin:0 auto -14px;display:block}
 .login h1{font:400 32px/1.15 Jua,"Pretendard Variable",sans-serif;letter-spacing:0;text-align:center}
 .login input{min-height:48px;border:1.5px solid #c3cfe2;border-radius:14px;padding:0 14px}.login label.fld{font-weight:600}
@@ -161,7 +173,8 @@ details{border-top:1px solid var(--line)}summary{min-height:48px;display:flex;al
 .login .link{color:var(--navy);font-weight:600}
 
 /* 입력창 */
-dialog{border:0;border-radius:14px;padding:22px 24px 24px;width:min(480px,calc(100vw - 32px));max-height:90vh;color:var(--ink);background:#fff;overflow-y:auto}
+dialog{border:0;border-radius:14px;padding:0;width:min(480px,calc(100vw - 32px));max-height:none;color:var(--ink);background:#fff;overflow:hidden}
+.sheet{padding:22px 24px 24px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#17223d80}
 dialog form,.sheet{display:grid;gap:16px}
 .dh{display:flex;justify-content:space-between;align-items:center}.dh h2{font-size:19px}.dh button{width:44px;display:grid;place-items:center;border-radius:8px;background:var(--tint)}
@@ -185,14 +198,15 @@ fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:500;color
 @media(max-width:860px){
 .login h1{font-size:28px}
 #side,.top.wide,.stats.wide,.top .add{display:none}
-main{margin:0;padding:18px 16px 92px}main.adding{padding-bottom:154px}
-#tabs{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px 10px;z-index:10}
+body:has(dialog[open]){overflow:hidden}
+main{margin:0;padding:calc(18px + var(--sat)) var(--px) calc(82px + var(--tab-end))}main.adding{padding-bottom:calc(144px + var(--tab-end))}
+#tabs{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(6px,var(--sar)) var(--tab-end) max(6px,var(--sal));z-index:10}
 #tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:13px;color:var(--sub);text-decoration:none}
 #tabs a[aria-current]{color:var(--navy);font-weight:700}#tabs svg{width:22px;height:22px}
-#addbar{display:block;position:fixed;inset:auto 0 66px;background:#fff;border-top:1px solid var(--line);padding:8px 14px 6px;z-index:9}#addbar .btn{width:100%}
+#addbar{display:block;position:fixed;inset:auto 0 calc(56px + var(--tab-end));background:#fff;border-top:1px solid var(--line);padding:8px max(14px,var(--sar)) 6px max(14px,var(--sal));z-index:9}#addbar .btn{width:100%}
 #addbar+#tabs{border-top:0}
-#toast{bottom:140px}
-.mhero{display:block;background:var(--sky);color:var(--on-sky);margin:0 -16px;padding:14px 18px 10px;font-size:14px}.mhero:first-child{margin-top:-18px}
+#toast{bottom:calc(130px + var(--tab-end))}
+.mhero{display:block;background:var(--sky);color:var(--on-sky);margin:0 calc(-1*var(--px));padding:14px calc(2px + var(--px)) 10px;font-size:14px}.mhero:first-child{margin-top:calc(-18px - var(--sat));padding-top:calc(14px + var(--sat))}
 .mt{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mt h1{font-size:21px}.mt svg{width:32px;height:27px}
 .mhero .big{font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
 .mhero>button{width:100%;text-align:left;display:block}.mhero>.link{color:inherit;text-decoration:underline;text-underline-offset:3px}
@@ -206,7 +220,7 @@ main{margin:0;padding:18px 16px 92px}main.adding{padding-bottom:154px}
 .stats:not(.two-up){grid-template-columns:repeat(2,minmax(0,1fr))}.stats>*{padding:12px 16px}.stats:not(.two-up)>:first-child{grid-column:1/-1}
 .stats b{font-size:21px}
 
-.home-main .card{margin-inline:-16px;border-inline:0;border-radius:0}
+.home-main .card{margin-inline:calc(-1*var(--px));border-inline:0;border-radius:0}
 .days{--plot:236px;padding-inline:14px}
 .week{font-size:13px;margin-top:2px}
 .cal{gap:3px}.cal>*{height:48px;padding:5px 0 0;gap:2px;align-items:center;font-size:14px}
@@ -214,6 +228,6 @@ main{margin:0;padding:18px 16px 92px}main.adding{padding-bottom:154px}
 .cal .marks{display:flex;margin-top:auto;margin-bottom:5px}.cal i{width:14px;height:7px;padding:0;border-radius:4px;font-size:0}.cal .pay{box-shadow:0 0 0 1px #00000026}
 .homes{gap:12px}.filter{padding-block:14px}
 .card.home{padding:0}
-dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:14px 14px 0 0;padding:18px 16px 24px}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:14px 14px 0 0}.sheet{padding:18px 16px max(24px,calc(12px + var(--sab)))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

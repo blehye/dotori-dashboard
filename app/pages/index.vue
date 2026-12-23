@@ -70,6 +70,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
     <div><h1>{{ monthLabel(month) }}</h1><p class="sub">{{ longDate(today) }}, 이번 달 {{ daysLeft }}일 남음</p></div>
     <button class="btn add" @click="store.sheet.value = { kind: 'expense' }"><AppIcon name="plus" />지출 입력</button>
   </div>
+  <InstallHint />
   <p v-if="due" class="warn"><span>한 달 넘게 백업하지 않았어요.</span><button class="btn soft" @click="backup">지금 백업하기</button></p>
   <p v-if="waiting" class="warn"><span>승인을 기다리는 사람이 {{ waiting }}명 있어요.</span><NuxtLink class="btn soft" to="/settings">확인하기</NuxtLink></p>
   <section class="stats four wide" aria-label="이번 달 요약">

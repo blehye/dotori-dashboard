@@ -13,7 +13,9 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'ko' },
       title: '도토리 대시보드',
       meta: [
-        { name: 'viewport', content: 'width=device-width,initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width,initial-scale=1,viewport-fit=cover' },
+        // 아이폰이 금액을 전화번호로 알고 링크로 바꾸지 않게 한다.
+        { name: 'format-detection', content: 'telephone=no' },
         { name: 'theme-color', content: '#dcedff' },
         { name: 'apple-mobile-web-app-title', content: '도토리' },
         { name: 'robots', content: 'noindex' },
