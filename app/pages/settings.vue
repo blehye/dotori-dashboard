@@ -83,6 +83,11 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
       <span class="m"><b>의견 보내기</b><span>{{ isAdmin ? '들어온 의견을 보고 답해요' : '불편한 점이나 바라는 기능을 알려주세요' }}</span></span>
       <b v-if="fresh" class="badge">새 의견 {{ fresh }}</b><AppIcon name="next" />
     </NuxtLink>
+    <NuxtLink class="row" to="/install">
+      <span class="ic"><AppIcon name="tel" /></span>
+      <span class="m"><b>앱처럼 설치하기</b><span>갤럭시, 아이폰, 윈도우, 맥북에 설치하는 방법이에요</span></span>
+      <AppIcon name="next" />
+    </NuxtLink>
   </section>
   <section class="card stack">
     <h2>백업과 되돌리기</h2>

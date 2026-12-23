@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'blank' })
 const { client } = useBackend()
+const { installed } = useInstall()
 const joining = ref(false)
 const id = ref(''), password = ref(''), again = ref(''), busy = ref(false), error = ref('')
 
@@ -54,5 +55,6 @@ function change() {
       <button class="btn" :disabled="busy">{{ busy ? '잠시만요' : joining ? '가입하기' : '로그인' }}</button>
       <button type="button" class="link" style="justify-content:center;margin:0" @click="change">{{ joining ? '이미 아이디가 있어요' : '처음이에요, 가입할래요' }}</button>
     </form>
+    <NuxtLink v-if="!installed" class="link" style="justify-content:center" to="/install">앱처럼 설치하기</NuxtLink>
   </div>
 </template>

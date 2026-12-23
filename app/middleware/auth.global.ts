@@ -1,4 +1,5 @@
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (to.path === '/install') return // 설치 안내는 누구나 본다.
   const { client } = useBackend()
   const isLogin = to.path === '/login', isWaiting = to.path === '/waiting'
   if (!client) return isLogin || isWaiting ? navigateTo('/') : undefined
