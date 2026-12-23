@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Notice } from '#shared/notices'
-import type { AppPrefs, Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings, Stock, StockItem, Wish } from './types'
+import type { AppPrefs, Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings, Stock, StockItem, StockPhoto, Wish } from './types'
 
 const EXPENSE_OLD = 'id,spent_on,name,amount,category,created_at,deleted_at'
 const EXPENSE = `${EXPENSE_OLD},kind,dating`
@@ -11,7 +11,9 @@ const RECURRING = `${RECURRING_OLD},every,anchor,kind`
 const DEFAULTS: Record<string, unknown> = { kind: 'spend', dating: false, every: 1 }
 const NEEDS_SETUP = '데이터베이스 업데이트가 필요해요. 관리자가 schema.sql 을 다시 실행하면 저장할 수 있어요'
 const FEEDBACK = 'id,user_id,kind,body,screen,device,status,reply,created_at'
-const ITEM = 'id,kind,category,name,qty,expires,fresh,keep_one,created_at'
+const ITEM_OLD = 'id,kind,category,name,qty,expires,fresh,keep_one,created_at'
+const ITEM = `${ITEM_OLD},shape,color,photo`
+const PHOTO = 'id,item_id,data'
 const WISH = 'id,kind,category,name,price,bought,created_at'
 const PAGE = 1000 // Supabase 가 한 번에 돌려주는 최대 줄 수
 
@@ -94,14 +96,34 @@ export function supabaseRepo(db: SupabaseClient): Repo {
     }
   }
   const saveWorkplace = async (workplace: string | null) => { await run(db.from('housing_prefs').upsert({ workplace }, { onConflict: 'user_id' })) }
+  /** 모양, 색, 사진 칸이 있는지. 물건을 읽을 때마다 다시 확인한다. */
+  let looks = true
+  const items = async (): Promise<StockItem[]> => {
+    const get = (cols: string) => all<StockItem>((a, b) => db.from('stock_items').select(cols).order('created_at').order('id').range(a, b))
+    try {
+      const list = await get(ITEM)
+      looks = true
+      return list
+    }
+    catch (e) {
+      if (!isMissingTable(e)) throw e
+      const list = await get(ITEM_OLD)
+      looks = false
+      return list
+    }
+  }
+  const saveItems = async (list: StockItem[]) => {
+    if (!looks && list.some(x => x.shape || x.color || x.photo)) throw new FormError(NEEDS_SETUP)
+    await run(db.from('stock_items').upsert(looks ? list : list.map(({ shape: _s, color: _c, photo: _p, ...old }) => old)))
+  }
   const stock = async (): Promise<Stock | null> => {
     try {
-      const [items, wishes, prefs] = await Promise.all([
-        all<StockItem>((a, b) => db.from('stock_items').select(ITEM).order('created_at').order('id').range(a, b)),
+      const [list, wishes, prefs] = await Promise.all([
+        items(),
         all<Wish>((a, b) => db.from('wishes').select(WISH).order('created_at').order('id').range(a, b)),
         run(db.from('app_prefs').select('nav,kinds').maybeSingle()) as Promise<AppPrefs | null>,
       ])
-      return { items, wishes, prefs: prefs ?? { nav: null, kinds: null } }
+      return { items: list, wishes, prefs: prefs ?? { nav: null, kinds: null } }
     }
     catch (e) {
       if (isMissingTable(e)) return null
@@ -122,7 +144,20 @@ export function supabaseRepo(db: SupabaseClient): Repo {
     saveWorkplace,
     stock,
     savePrefs,
-    async saveItems(list) { await run(db.from('stock_items').upsert(list)) },
+    saveItems,
+    async photos(ids) {
+      if (!looks) return []
+      const out: StockPhoto[] = []
+      // 주소가 너무 길어지지 않게 나눠서 읽는다.
+      for (let i = 0; i < ids.length; i += 50) out.push(...await run(db.from('stock_photos').select(PHOTO).in('id', ids.slice(i, i + 50))) as StockPhoto[])
+      return out
+    },
+    async savePhoto(item, photo) {
+      if (!looks) throw new FormError(NEEDS_SETUP)
+      if (photo) await run(db.from('stock_photos').upsert(photo))
+      const old = db.from('stock_photos').delete().eq('item_id', item)
+      await run(photo ? old.neq('id', photo.id) : old)
+    },
     async removeItem(id) { await run(db.from('stock_items').delete().eq('id', id)) },
     async saveWish(x) { await run(db.from('wishes').upsert(x)) },
     async removeWish(id) { await run(db.from('wishes').delete().eq('id', id)) },
@@ -185,6 +220,7 @@ export function supabaseRepo(db: SupabaseClient): Repo {
         housing(),
         stock(),
       ])
+      if (k && looks) k.photos = await all<StockPhoto>((a, b) => db.from('stock_photos').select(PHOTO).order('id').range(a, b))
       return { app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), expenses: e, recurring: r, incomes: i, settings: s, housing: h, stock: k }
     },
     async importAll(b) {
@@ -207,7 +243,8 @@ export function supabaseRepo(db: SupabaseClient): Repo {
         if (b.housing.saved.length) await run(db.from('saved_notices').upsert(b.housing.saved.map(notice => ({ key: notice.key, notice })), { onConflict: 'user_id,key' }))
       }
       if (b.stock && await stock()) {
-        await put('stock_items', ITEM, b.stock.items)
+        await put('stock_items', looks ? ITEM : ITEM_OLD, b.stock.items)
+        if (looks && b.stock.photos) await put('stock_photos', PHOTO, b.stock.photos)
         await put('wishes', WISH, b.stock.wishes)
         await savePrefs({ nav: b.stock.prefs.nav, kinds: b.stock.prefs.kinds })
       }

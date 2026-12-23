@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { NewItem } from '~/composables/useStock'
+
 const props = defineProps<{ stock: string, group?: string }>()
 const store = useStore()
 const { addItems } = useStock()
@@ -6,18 +8,25 @@ const kind = kindOf(props.stock)
 const group = ref(props.group ?? Object.keys(kind.groups ?? {})[0] ?? '')
 const word = computed(() => groupLabel(props.stock, group.value || null))
 const name = ref('')
-const names = ref<string[]>([])
+const names = ref<NewItem[]>([])
+const shape = ref<string | null>(null)
+const color = ref<string | null>(null)
+// 분류마다 모양과 색이 다르므로 분류를 바꾸면 다시 이름으로 짐작한다.
+watch(group, () => { shape.value = color.value = null })
+const category = computed(() => group.value || null)
 const { busy, error, submit } = useSubmit()
 
 function push() {
   const t = name.value.trim()
-  if (t) names.value.push(t)
+  if (!t) return
+  names.value.push({ name: t, shape: shape.value, color: color.value })
   name.value = ''
+  shape.value = color.value = null
 }
 const save = () => submit(async () => {
   push() // 추가를 누르지 않고 바로 저장해도 적던 이름을 넣는다.
   if (!names.value.length) throw new FormError('이름을 먼저 적어 주세요')
-  await addItems(props.stock, group.value || null, names.value)
+  await addItems(props.stock, category.value, names.value)
 })
 </script>
 
@@ -28,9 +37,10 @@ const save = () => submit(async () => {
       <label class="fld">이름<input v-model="name" autocomplete="off" maxlength="60" :placeholder="kind.example" enterkeyhint="done" autofocus></label>
       <button class="btn soft">추가</button>
     </form>
-    <button type="button" class="link" style="justify-self:start" @click="names.push(`이름 없는 ${word}`)">이름이 기억나지 않으면 1개만 더하기</button>
+    <button type="button" class="link" style="justify-self:start" @click="names.push({ name: `이름 없는 ${word}` })">이름이 기억나지 않으면 1개만 더하기</button>
+    <LookPicker v-model:shape="shape" v-model:color="color" :kind="props.stock" :group="category" :name="name" />
     <ul v-if="names.length" class="queue" aria-label="저장할 물건">
-      <li v-for="(n, i) in names" :key="i">{{ n }}<button type="button" :aria-label="`${n} 빼기`" @click="names.splice(i, 1)"><AppIcon name="x" /></button></li>
+      <li v-for="(n, i) in names" :key="i"><ProductArt :item="{ kind: props.stock, category, ...n }" />{{ n.name }}<button type="button" :aria-label="`${n.name} 빼기`" @click="names.splice(i, 1)"><AppIcon name="x" /></button></li>
     </ul>
     <p v-else class="sub">이름을 적고 추가를 누르면 여기에 쌓여요. 다 적은 다음 한 번에 저장해요.</p>
     <p v-if="error" class="err" role="alert">{{ error }}</p>

@@ -16,12 +16,14 @@ export interface Settings { budget: number | null, last_backup_at: string | null
 export interface HousingPrefs { workplace: string | null, saved: Notice[] }
 
 /** 창고의 물건. 화장품처럼 분류가 있는 종류는 하나씩 따로 적고, 나머지는 qty 로 센다. expires 는 'YYYY-MM', keep_one 은 하나만 있으면 되는 물건 */
-export interface StockItem { id: string, kind: string, category: string | null, name: string, qty: number, expires: string | null, fresh: boolean, keep_one: boolean, created_at: string }
+export interface StockItem { id: string, kind: string, category: string | null, name: string, qty: number, expires: string | null, fresh: boolean, keep_one: boolean, created_at: string, /** 직접 고른 모양과 색. 없으면 이름으로 짐작한다 */ shape?: string | null, color?: string | null, /** 내 사진의 id */ photo?: string | null }
+/** 물건에 붙인 내 사진. data 는 작게 줄인 JPEG 의 data URL */
+export interface StockPhoto { id: string, item_id: string, data: string }
 /** 사고 싶은 것. bought 가 null 이면 아직 고민하는 중 */
 export interface Wish { id: string, kind: string, category: string | null, name: string, price: number, bought: boolean | null, created_at: string }
 /** nav 는 메뉴 순서(주소 목록), kinds 는 창고에 넣기로 고른 종류. 아직 정하지 않았으면 null */
 export interface AppPrefs { nav: string[] | null, kinds: string[] | null }
-export interface Stock { items: StockItem[], wishes: Wish[], prefs: AppPrefs }
+export interface Stock { items: StockItem[], wishes: Wish[], prefs: AppPrefs, /** 백업 파일에만 들어간다 */ photos?: StockPhoto[] }
 
 export type MemberStatus = 'pending' | 'approved' | 'rejected'
 export interface Member { user_id: string, username: string, status: MemberStatus, is_admin: boolean, created_at: string }
@@ -72,6 +74,9 @@ export interface Repo {
   stock(): Promise<Stock | null>
   /** 새 물건은 더하고, 있던 물건(같은 id)은 바꾼다. */
   saveItems(list: StockItem[]): Promise<void>
+  photos(ids: string[]): Promise<StockPhoto[]>
+  /** 새 사진을 넣고, 같은 물건의 예전 사진은 지운다. data 가 없으면 지우기만 한다. */
+  savePhoto(item: string, photo: StockPhoto | null): Promise<void>
   removeItem(id: string): Promise<void>
   saveWish(x: Wish): Promise<void>
   removeWish(id: string): Promise<void>

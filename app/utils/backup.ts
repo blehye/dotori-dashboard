@@ -15,5 +15,6 @@ export function parseBackup(text: string): Backup {
   if (h && (!Array.isArray(h.saved) || !h.saved.every(n => typeof n?.key === 'string' && typeof n.title === 'string' && Array.isArray(n.areas) && Array.isArray(n.sources)))) throw new Error('백업 파일의 관심 공고를 읽을 수 없어요')
   const s = b.stock
   if (s && (!isRows(s.items) || !isRows(s.wishes) || !s.prefs || typeof s.prefs !== 'object')) throw new Error('백업 파일의 창고 내용을 읽을 수 없어요')
+  if (s?.photos && (!isRows(s.photos) || !s.photos.every(p => typeof p.item_id === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data)))) throw new Error('백업 파일의 창고 사진을 읽을 수 없어요')
   return b as Backup
 }

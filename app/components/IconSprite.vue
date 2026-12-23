@@ -49,7 +49,8 @@
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
 <symbol id="i-dn" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
 <symbol id="i-pump" viewBox="0 0 24 24"><path d="M7 10h10v9a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 19zM12 10V5M9.500 5h7v2"/></symbol>
-<symbol id="i-lip" viewBox="0 0 24 24"><path d="M8 12.500h8v8H8zM9.500 12.500V7l5-3.500v9"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500s6 6.500 6 10.500a6 6 0 0 1-12 0c0-4 6-10.500 6-10.500z"/></symbol>
+    <symbol id="i-lip" viewBox="0 0 24 24"><path d="M8 12.500h8v8H8zM9.500 12.500V7l5-3.500v9"/></symbol>
 <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 13h16v3.500a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM5.500 13a6.500 6.500 0 0 1 13 0"/></symbol>
 <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.500 13h5v7.500h-5zM9.500 13c-3-3-2-7.500 2.500-9.500 4.500 2 5.500 6.500 2.500 9.500"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3.500 12c4.500-7 12.500-7 17 0-4.500 7-12.500 7-17 0z"/><circle cx="12" cy="12" r="2.500"/></symbol>

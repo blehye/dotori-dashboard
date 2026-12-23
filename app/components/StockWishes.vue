@@ -2,6 +2,7 @@
 const store = useStore()
 const stock = useStock()
 const busy = ref(false)
+const jar = computed(() => acorns(stock.saved.value))
 const run = async (job: Promise<void>) => {
   busy.value = true
   try { await job }
@@ -11,18 +12,20 @@ const run = async (job: Promise<void>) => {
 </script>
 
 <template>
-  <section class="card">
-    <div class="head"><h2>{{ stock.pending.value.length ? `고민하는 것 ${stock.pending.value.length}개` : '고민 목록' }}</h2></div>
-    <div class="acorns pc"><svg aria-hidden="true"><use href="#i-acorn" /></svg><div><span>안 사고 모은 돈</span><b>{{ won(stock.saved.value) }}</b></div></div>
-    <ul class="lines">
+  <section class="wishes">
+    <div class="head pc"><h2>고민 유리병</h2></div>
+    <div class="jarbox"><AcornJar :count="jar.count" /><div><span>안 사고 모은 돈</span><b>{{ won(stock.saved.value) }}</b><span>{{ won(jar.unit) }}에 도토리 하나</span></div></div>
+    <ul>
       <li v-for="w in stock.pending.value" :key="w.id" class="wish">
-        <div class="row">
-          <span class="m"><b>{{ w.name }}</b><span>{{ ownText(stock.items.value, w.kind, w.category, w.name) }}</span></span>
-          <span class="when"><b class="num">{{ won(w.price) }}</b><span>{{ addedOn(w, store.today.value) }}</span></span>
-        </div>
-        <div class="act">
-          <button class="btn" :disabled="busy" @click="run(stock.skip(w))">안 살래요</button><button class="btn soft" :disabled="busy" @click="run(stock.buy(w))">샀어요</button>
-          <button class="step" :disabled="busy" :aria-label="`${w.name} 지우기`" @click="run(stock.removeWish(w))"><AppIcon name="trash" /></button>
+        <ProductArt :item="w" />
+        <div>
+          <p class="t"><b>{{ w.name }}</b><b class="num">{{ won(w.price) }}</b></p>
+          <p class="sub">{{ ownText(stock.items.value, w.kind, w.category, w.name) }}</p>
+          <p class="sub">{{ addedOn(w, store.today.value) }}</p>
+          <div class="act">
+            <button class="btn" :disabled="busy" @click="run(stock.skip(w))">안 살래요</button><button class="btn soft" :disabled="busy" @click="run(stock.buy(w))">샀어요</button>
+            <button class="step" :disabled="busy" :aria-label="`${w.name} 지우기`" @click="run(stock.removeWish(w))"><AppIcon name="trash" /></button>
+          </div>
         </div>
       </li>
     </ul>
