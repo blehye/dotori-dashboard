@@ -4,5 +4,6 @@ export const NAV = [
   { to: '/ledger', label: '가계부', icon: 'book' },
   { to: '/income', label: '부수입', icon: 'coin' },
   { to: '/housing', label: '청약', icon: 'build' },
+  { to: '/events', label: '이벤트', icon: 'gift' },
   { to: '/settings', label: '설정', icon: 'gear' },
 ]
