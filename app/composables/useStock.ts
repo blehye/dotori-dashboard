@@ -121,9 +121,9 @@ function createStock() {
     store.say(`${w.name} 고민 목록에서 지웠어요`, () => setWish(w))
   }
 
+  /** 모두 끄면 빈 목록을 저장하고, 창고는 종류를 고르는 첫 화면으로 돌아간다. */
   async function saveKinds(list: string[]) {
     const next = knownKinds(list)
-    if (!next.length) throw new FormError('하나 이상 골라 주세요')
     await write(() => repo.savePrefs({ kinds: next }))
     savedKinds.value = next
   }

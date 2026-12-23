@@ -4,6 +4,9 @@ const stock = useStock()
 const { tab, group, openTab } = useStockView()
 const chosen = ref<string[]>([])
 const { busy, error, submit } = useSubmit()
+// 모두 끄고 첫 화면으로 돌아왔을 때 전에 고른 것이 체크된 채로 남지 않게 한다.
+watch(() => stock.kinds.value.join(), () => { chosen.value = [] })
+const hidden = computed(() => stock.items.value.length > 0 || stock.wishes.value.some(w => w.bought === null))
 const tabs = computed(() => [...stock.kinds.value.map(k => ({ key: k, label: kindOf(k).label })), { key: 'wish', label: '고민 목록' }])
 const list = computed(() => stock.items.value.filter(i => i.kind === tab.value))
 const low = computed(() => list.value.filter(isLow))
@@ -21,7 +24,7 @@ const fresh = computed(() => list.value.filter(i => i.category === group.value &
   <form v-else-if="!stock.kinds.value.length" class="begin" novalidate @submit.prevent="submit(() => stock.saveKinds(chosen))">
     <svg aria-hidden="true"><use href="#i-acorn" /></svg>
     <h1>창고에 무엇을 넣을까요?</h1>
-    <p class="sub">고른 것만 보여요. 나중에 언제든 바꿀 수 있어요.</p>
+    <p class="sub">{{ hidden ? '적어둔 것은 지워지지 않았어요. 종류를 고르면 다시 나와요.' : '고른 것만 보여요. 나중에 언제든 바꿀 수 있어요.' }}</p>
     <KindPicker v-model="chosen" />
     <p v-if="error" class="err" role="alert">{{ error }}</p>
     <button class="btn" :disabled="busy || !chosen.length">{{ chosen.length ? '창고 만들기' : '하나 이상 골라 주세요' }}</button>

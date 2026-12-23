@@ -3,9 +3,9 @@ export const NAV = [
   { to: '/', label: '홈', icon: 'home' },
   { to: '/ledger', label: '가계부', icon: 'book' },
   { to: '/income', label: '부수입', icon: 'coin' },
-  { to: '/stock', label: '창고', icon: 'box' },
-  { to: '/housing', label: '청약', icon: 'build' },
   { to: '/events', label: '이벤트', icon: 'gift' },
+  { to: '/housing', label: '청약', icon: 'build' },
+  { to: '/stock', label: '창고', icon: 'box' },
   { to: '/settings', label: '설정', icon: 'gear' },
 ]
 export type NavItem = (typeof NAV)[number]
