@@ -35,7 +35,10 @@ const closing = computed(() => housing.notices.value
 // 날짜별 지출. 달력과 막대 중 고른 것은 다른 화면에 다녀와도 그대로 둔다.
 const view = useState<'calendar' | 'bars'>('home-view', () => 'calendar')
 const day = ref(today.value)
-watch(today, (now, before) => { if (day.value === before || monthOf(day.value) !== monthOf(now)) day.value = now })
+// 날이 바뀌면 오늘로 돌아온다. 어제 골라 둔 날짜로 새 지출이 들어가지 않게 한다.
+watch(today, (now) => { day.value = now })
+watch(day, (d) => { store.pickedDay.value = d }, { immediate: true })
+onUnmounted(() => { store.pickedDay.value = '' })
 /** 오늘 결제는 이미 가계부에 들어가 있으므로 내일부터만 센다. */
 const payments = computed(() => upcoming.value.filter(x => x.days > 0))
 function namesByDate(list: { date: string, name: string }[]) {
