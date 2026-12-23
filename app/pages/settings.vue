@@ -28,7 +28,7 @@ async function choose(e: Event) {
 const restore = () => run(async () => {
   await store.repo.importAll(restoreFile.value!.data)
   restoreFile.value = null
-  await Promise.all([store.refresh(), loadTrash(), housing.load()])
+  await Promise.all([store.refresh(), loadTrash(), housing.load(), stock.load()])
   store.say('백업을 되돌렸어요')
 })
 
@@ -45,7 +45,7 @@ const bringBack = (i: (typeof items.value)[number]) => run(async () => {
   store.say(`${i.x.name} 되살렸어요`)
 })
 
-const housing = useHousing()
+const housing = useHousing(), stock = useStock()
 onMounted(housing.load)
 
 const { me } = useMembers()
@@ -76,6 +76,11 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
       <span class="m"><b>직장 위치</b><span>청약 공고까지의 거리를 보여줘요</span></span>
       <b>{{ housing.workplace.value ?? '정하기' }}</b><AppIcon name="next" />
     </button>
+    <button class="row" @click="store.sheet.value = { kind: 'nav-order' }">
+      <span class="ic"><AppIcon name="menu" /></span>
+      <span class="m"><b>메뉴 순서</b><span>휴대폰 아래와 컴퓨터 왼쪽 메뉴에 함께 쓰여요</span></span>
+      <AppIcon name="next" />
+    </button>
   </section>
   <section class="card">
     <NuxtLink class="row" to="/feedback">
@@ -91,7 +96,7 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
   </section>
   <section class="card stack">
     <h2>백업과 되돌리기</h2>
-    <p class="sub">지출, 정기결제, 부수입, 관심 공고를 파일 하나로 내려받아요. 파일에는 내 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요. {{ lastBackup }}</p>
+    <p class="sub">지출, 정기결제, 부수입, 관심 공고, 창고를 파일 하나로 내려받아요. 파일에는 내 돈 기록이 그대로 들어 있으니 공개된 곳에 올리지 마세요. {{ lastBackup }}</p>
     <div class="btns">
       <button class="btn" :disabled="working" @click="run(download)"><AppIcon name="down" />백업 내려받기</button>
       <label class="btn soft" style="cursor:pointer">백업 파일 고르기<input type="file" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;min-height:1px;height:1px" @change="choose"></label>

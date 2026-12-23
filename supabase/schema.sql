@@ -61,6 +61,36 @@ create table if not exists public.housing_prefs (
   workplace text check (char_length(workplace) <= 40)
 );
 
+-- 창고: 집에 있는 물건, 사고 싶은 것(bought 가 null 이면 고민 중), 메뉴 순서와 창고에서 쓸 종류
+create table if not exists public.stock_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (char_length(kind) between 1 and 30),
+  category text check (char_length(category) <= 30),
+  name text not null check (char_length(name) between 1 and 60),
+  qty integer not null default 1 check (qty between 0 and 9999),
+  expires text check (expires ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
+  fresh boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists stock_items_user on public.stock_items (user_id, created_at);
+create table if not exists public.wishes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (char_length(kind) between 1 and 30),
+  category text check (char_length(category) <= 30),
+  name text not null check (char_length(name) between 1 and 60),
+  price bigint not null check (price > 0),
+  bought boolean,
+  created_at timestamptz not null default now()
+);
+create index if not exists wishes_user on public.wishes (user_id, created_at);
+create table if not exists public.app_prefs (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  nav text[] check (cardinality(nav) <= 50),
+  kinds text[] check (cardinality(kinds) <= 50)
+);
+
 -- 함께 쓰는 사람. 가입하면 pending 으로 들어오고, 관리자가 approved 로 바꿔야 쓸 수 있다.
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -142,7 +172,7 @@ grant select on public.profiles to authenticated;
 do $$
 declare t text;
 begin
-  foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs'] loop
+  foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs', 'stock_items', 'wishes', 'app_prefs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "owner only" on public.%I', t);
     execute format('create policy "owner only" on public.%I for all to authenticated using (user_id = (select auth.uid()) and (select public.is_approved())) with check (user_id = (select auth.uid()) and (select public.is_approved()))', t);

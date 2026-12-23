@@ -11,6 +11,14 @@ export interface Settings { budget: number | null, last_backup_at: string | null
 /** 청약 화면에서 내가 정한 것. workplace 는 '서울 중구' 같은 시군구 이름 */
 export interface HousingPrefs { workplace: string | null, saved: Notice[] }
 
+/** 창고의 물건. 화장품처럼 분류가 있는 종류는 하나씩 따로 적고, 나머지는 qty 로 센다. expires 는 'YYYY-MM' */
+export interface StockItem { id: string, kind: string, category: string | null, name: string, qty: number, expires: string | null, fresh: boolean, created_at: string }
+/** 사고 싶은 것. bought 가 null 이면 아직 고민하는 중 */
+export interface Wish { id: string, kind: string, category: string | null, name: string, price: number, bought: boolean | null, created_at: string }
+/** nav 는 메뉴 순서(주소 목록), kinds 는 창고에 넣기로 고른 종류. 아직 정하지 않았으면 null */
+export interface AppPrefs { nav: string[] | null, kinds: string[] | null }
+export interface Stock { items: StockItem[], wishes: Wish[], prefs: AppPrefs }
+
 export type MemberStatus = 'pending' | 'approved' | 'rejected'
 export interface Member { user_id: string, username: string, status: MemberStatus, is_admin: boolean, created_at: string }
 
@@ -25,7 +33,7 @@ export type TrashTable = 'expenses' | 'incomes'
 /** 가계부 한 줄. 정기결제에서 자동으로 만들어진 줄은 recurringId 가 있다. */
 export interface Entry { id: string, date: string, name: string, amount: number, category: string, recurringId?: string }
 
-export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null, housing?: HousingPrefs | null }
+export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null, housing?: HousingPrefs | null, stock?: Stock | null }
 
 /** 저장소. Supabase 와 예시 데이터가 같은 모양을 쓴다. */
 export interface Repo {
@@ -48,6 +56,14 @@ export interface Repo {
   saveWorkplace(area: string | null): Promise<void>
   saveNotice(n: Notice): Promise<void>
   unsaveNotice(key: string): Promise<void>
+  /** 창고와 메뉴 순서용 표를 아직 만들지 않았으면 null */
+  stock(): Promise<Stock | null>
+  /** 새 물건은 더하고, 있던 물건(같은 id)은 바꾼다. */
+  saveItems(list: StockItem[]): Promise<void>
+  removeItem(id: string): Promise<void>
+  saveWish(x: Wish): Promise<void>
+  removeWish(id: string): Promise<void>
+  savePrefs(x: Partial<AppPrefs>): Promise<void>
   /** 관리자는 모두의 의견, 다른 사람은 내 의견만 받는다. 의견 표를 아직 만들지 않았으면 null */
   feedback(): Promise<Feedback[] | null>
   sendFeedback(x: Pick<Feedback, 'kind' | 'body' | 'screen' | 'device'>): Promise<void>

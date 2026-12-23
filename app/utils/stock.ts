@@ -1,0 +1,41 @@
+import type { StockItem, Wish } from './types'
+import { addDays, addMonths, daysBetween, toIso } from './dates'
+
+export interface StockKind { label: string, icon: string, about: string, /** 1개 남으면 살 때라고 알려준다 */ restock?: boolean, /** 하나씩 따로 적고 분류로 나눈다 */ groups?: Record<string, { label: string, icon: string }>, example: string }
+
+// 창고에 넣을 수 있는 종류. 피규어, 키링처럼 개수만 세는 종류는 한 줄만 더하면 된다.
+export const STOCK_KINDS: Record<string, StockKind> = {
+  need: { label: '생필품', icon: 'pump', about: '치약, 휴지처럼 떨어지면 다시 사는 것', restock: true, example: '예: 샴푸' },
+  cosmetic: { label: '화장품', icon: 'lip', about: '베이스, 블러셔, 립, 아이', example: '예: 코랄 틴트', groups: {
+    base: { label: '베이스', icon: 'base' }, blush: { label: '블러셔', icon: 'brush' }, lip: { label: '립', icon: 'lip' }, eye: { label: '아이', icon: 'eye' },
+  } },
+}
+export const kindOf = (key: string): StockKind => STOCK_KINDS[key] ?? { label: '기타', icon: 'box', about: '', example: '' }
+export const groupLabel = (kind: string, group: string | null) => kindOf(kind).groups?.[group ?? '']?.label ?? kindOf(kind).label
+/** 저장된 종류를 정해진 순서로. 지금은 없는 종류는 뺀다. */
+export const knownKinds = (saved: string[]) => Object.keys(STOCK_KINDS).filter(k => saved.includes(k))
+
+export const WAIT_DAYS = 3
+/** 고민할 날이 며칠 남았는지. 0 이하면 다 지났다. */
+export const waitLeft = (w: Pick<Wish, 'created_at'>, today: string) => daysBetween(today, addDays(toIso(new Date(w.created_at)), WAIT_DAYS))
+export const savedMoney = (list: Wish[]) => list.filter(w => w.bought === false).reduce((t, w) => t + w.price, 0)
+
+/** 유통기한(YYYY-MM)을 읽기 쉽게. 두 달 안이면 near */
+export function expiry(expires: string | null, today: string): { text: string, near: boolean } {
+  if (!expires) return { text: '유통기한 안 적음', near: false }
+  const now = today.slice(0, 7)
+  const text = expires < now ? '유통기한 지남' : expires === now ? '이번 달까지' : expires === addMonths(now, 1) ? '다음 달까지' : `${Number(expires.slice(0, 4))}년 ${Number(expires.slice(5))}월까지`
+  return { text, near: expires <= addMonths(now, 2) }
+}
+
+/** 사기 전에 보여주는 말. 같은 이름이 있으면 그 개수를, 없으면 종류 전체를 알려준다. */
+export function ownText(items: StockItem[], kind: string, group: string | null, name = ''): string {
+  const mine = items.filter(i => i.kind === kind)
+  if (kindOf(kind).groups) {
+    const n = mine.filter(i => i.category === group).length
+    return n ? `${groupLabel(kind, group)} ${n}개 있어요` : `${groupLabel(kind, group)} 등록한 것이 없어요`
+  }
+  const same = mine.find(i => i.name === name.trim())
+  if (same) return `${same.name} ${same.qty}개 있어요`
+  return mine.length ? `${kindOf(kind).label} ${mine.length}가지 있어요` : `${kindOf(kind).label} 등록한 것이 없어요`
+}

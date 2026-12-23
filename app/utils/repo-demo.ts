@@ -1,11 +1,11 @@
-import type { Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
+import type { Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings, Stock } from './types'
 import { addDays, addMonths, dayInMonth, firstOf, lastDay, monthOf, parseIso, todayIso } from './dates'
 import { afterWithholding } from './money'
 
 // Supabase 를 연결하기 전에 둘러보는 예시 데이터. 이 브라우저에만 저장된다.
 const KEY = 'dotori-dashboard-demo'
 export const DEMO_ME = 'demo-me'
-interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings, housing?: HousingPrefs, feedback?: Feedback[] }
+interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings, housing?: HousingPrefs, feedback?: Feedback[], stock?: Stock }
 
 function seed(): Db {
   const today = todayIso(), ym = monthOf(today), now = new Date().toISOString()
@@ -50,6 +50,22 @@ function seedFeedback(): Feedback[] {
   ]
 }
 
+function seedStock(): Stock {
+  const at = (days: number) => new Date(Date.now() - days * 864e5).toISOString(), ym = monthOf(todayIso())
+  const count = (name: string, qty: number) => ({ kind: 'need', category: null, name, qty, expires: null, fresh: false })
+  const one = (category: string, name: string, expires: string | null = null, fresh = false) => ({ kind: 'cosmetic', category, name, qty: 1, expires, fresh })
+  const items = [
+    count('치약', 1), count('샴푸', 2), count('바디워시', 2), count('휴지', 12), count('세탁세제', 1), count('화장솜', 3),
+    one('lip', '코랄 틴트', addMonths(ym, 2)), one('lip', '로즈 립스틱'), one('lip', '투명 립밤', ym), one('lip', '누드 립스틱', null, true),
+    one('base', '촉촉 쿠션', addMonths(ym, 7)), one('base', '컨실러', null, true), one('blush', '피치 블러셔'), one('eye', '데일리 팔레트'), one('eye', '브라운 마스카라', addMonths(ym, 1)),
+  ].map((x, i) => ({ ...x, id: `demo-s${i}`, created_at: at(30 - i) }))
+  const wish = (id: string, kind: string, category: string | null, name: string, price: number, days: number, bought: boolean | null = null) => ({ id, kind, category, name, price, bought, created_at: at(days) })
+  return { items, prefs: { nav: null, kinds: null }, wishes: [
+    wish('demo-w1', 'need', null, '전동 칫솔', 39000, 1), wish('demo-w2', 'cosmetic', 'lip', '살구 립 틴트', 15000, 4),
+    wish('demo-w3', 'need', null, '디퓨저', 28000, 12, false), wish('demo-w4', 'cosmetic', 'eye', '펄 섀도', 22000, 9, false),
+  ] }
+}
+
 export function demoRepo(): Repo {
   let db: Db
   try { db = JSON.parse(localStorage.getItem(KEY) ?? '') as Db }
@@ -57,6 +73,7 @@ export function demoRepo(): Repo {
   const save = () => localStorage.setItem(KEY, JSON.stringify(db))
   const prefs = () => (db.housing ??= { workplace: null, saved: [] })
   const feedback = () => (db.feedback ??= seedFeedback())
+  const stock = () => (db.stock ??= seedStock())
   const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
   const put = <T extends { id: string }>(list: T[], x: Omit<T, 'id'> & { id?: string }) => {
     const old = list.find(y => y.id === x.id)
@@ -95,6 +112,12 @@ export function demoRepo(): Repo {
     async saveWorkplace(area) { prefs().workplace = area; save() },
     async saveNotice(n) { prefs().saved = [...prefs().saved.filter(x => x.key !== n.key), n]; save() },
     async unsaveNotice(key) { prefs().saved = prefs().saved.filter(x => x.key !== key); save() },
+    stock: async () => copy(stock()),
+    async saveItems(list) { for (const x of list) put(stock().items, x) },
+    async removeItem(id) { stock().items = stock().items.filter(x => x.id !== id); save() },
+    async saveWish(x) { put(stock().wishes, x) },
+    async removeWish(id) { stock().wishes = stock().wishes.filter(x => x.id !== id); save() },
+    async savePrefs(x) { Object.assign(stock().prefs, x); save() },
     feedback: async () => copy(feedback()),
     async sendFeedback(x) {
       feedback().unshift({ ...x, id: crypto.randomUUID(), user_id: DEMO_ME, username: '나', status: 'new', reply: null, created_at: new Date().toISOString() })
@@ -111,6 +134,11 @@ export function demoRepo(): Repo {
       for (const x of b.incomes) put(db.incomes, x)
       if (b.settings) db.settings.budget = b.settings.budget
       if (b.housing) db.housing = b.housing
+      if (b.stock) {
+        for (const x of b.stock.items) put(stock().items, x)
+        for (const x of b.stock.wishes) put(stock().wishes, x)
+        stock().prefs = b.stock.prefs
+      }
       save()
     },
   }

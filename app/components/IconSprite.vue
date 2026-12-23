@@ -42,6 +42,16 @@
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M6.500 4.500h11A2.500 2.500 0 0 1 20 7v7a2.500 2.500 0 0 1-2.500 2.500H12L7.500 20v-3.500h-1A2.500 2.500 0 0 1 4 14V7a2.500 2.500 0 0 1 2.500-2.500zM8.500 9h7M8.500 12.500h4"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7M3.500 8h17v4h-17zM12 8v12.500M12 8c-1.500-4.500-6.500-5-6.500-2.200C5.500 7.500 8 8 12 8zM12 8c1.500-4.500 6.500-5 6.500-2.200C18.500 7.500 16 8 12 8z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4.500 8.500h15V19a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 19zM3.500 4h17v4.500h-17zM9.500 12.500h5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.500 6.500h15M4.500 12h15M4.500 17.500h15"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
+<symbol id="i-dn" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+<symbol id="i-pump" viewBox="0 0 24 24"><path d="M7 10h10v9a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 19zM12 10V5M9.500 5h7v2"/></symbol>
+<symbol id="i-lip" viewBox="0 0 24 24"><path d="M8 12.500h8v8H8zM9.500 12.500V7l5-3.500v9"/></symbol>
+<symbol id="i-base" viewBox="0 0 24 24"><path d="M4 13h16v3.500a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM5.500 13a6.500 6.500 0 0 1 13 0"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.500 13h5v7.500h-5zM9.500 13c-3-3-2-7.500 2.500-9.500 4.500 2 5.500 6.500 2.500 9.500"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M3.500 12c4.500-7 12.500-7 17 0-4.500 7-12.500 7-17 0z"/><circle cx="12" cy="12" r="2.500"/></symbol>
 <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.5"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.500L16 7M8 10.500H5.500v10h13v-10H16"/></symbol>
 <symbol id="i-addbox" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
