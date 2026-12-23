@@ -6,7 +6,7 @@ const chosen = ref<string[]>([])
 const { busy, error, submit } = useSubmit()
 const tabs = computed(() => [...stock.kinds.value.map(k => ({ key: k, label: kindOf(k).label })), { key: 'wish', label: '고민 목록' }])
 const list = computed(() => stock.items.value.filter(i => i.kind === tab.value))
-const low = computed(() => kindOf(tab.value).restock ? list.value.filter(i => i.qty <= 1) : [])
+const low = computed(() => list.value.filter(isLow))
 const fresh = computed(() => list.value.filter(i => i.category === group.value && i.fresh).length)
 </script>
 

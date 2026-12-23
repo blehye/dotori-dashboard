@@ -11,8 +11,8 @@ export interface Settings { budget: number | null, last_backup_at: string | null
 /** 청약 화면에서 내가 정한 것. workplace 는 '서울 중구' 같은 시군구 이름 */
 export interface HousingPrefs { workplace: string | null, saved: Notice[] }
 
-/** 창고의 물건. 화장품처럼 분류가 있는 종류는 하나씩 따로 적고, 나머지는 qty 로 센다. expires 는 'YYYY-MM' */
-export interface StockItem { id: string, kind: string, category: string | null, name: string, qty: number, expires: string | null, fresh: boolean, created_at: string }
+/** 창고의 물건. 화장품처럼 분류가 있는 종류는 하나씩 따로 적고, 나머지는 qty 로 센다. expires 는 'YYYY-MM', keep_one 은 하나만 있으면 되는 물건 */
+export interface StockItem { id: string, kind: string, category: string | null, name: string, qty: number, expires: string | null, fresh: boolean, keep_one: boolean, created_at: string }
 /** 사고 싶은 것. bought 가 null 이면 아직 고민하는 중 */
 export interface Wish { id: string, kind: string, category: string | null, name: string, price: number, bought: boolean | null, created_at: string }
 /** nav 는 메뉴 순서(주소 목록), kinds 는 창고에 넣기로 고른 종류. 아직 정하지 않았으면 null */

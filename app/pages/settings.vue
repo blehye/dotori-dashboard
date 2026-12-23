@@ -78,7 +78,7 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
     </button>
     <button class="row" @click="store.sheet.value = { kind: 'nav-order' }">
       <span class="ic"><AppIcon name="menu" /></span>
-      <span class="m"><b>메뉴 순서</b><span>휴대폰 아래와 컴퓨터 왼쪽 메뉴에 함께 쓰여요</span></span>
+      <span class="m"><b>메뉴 순서</b><span>자주 쓰는 메뉴를 앞으로 옮겨요</span></span>
       <AppIcon name="next" />
     </button>
   </section>

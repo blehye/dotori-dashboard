@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { NAV, orderNav } from '../app/utils/nav'
-import { expiry, knownKinds, ownText, savedMoney, waitLeft } from '../app/utils/stock'
+import { expiry, isLow, knownKinds, ownText, savedMoney, waitLeft } from '../app/utils/stock'
 import { parseBackup } from '../app/utils/backup'
 import type { StockItem, Wish } from '../app/utils/types'
 
-const item = (x: Partial<StockItem>): StockItem => ({ id: 'i', kind: 'need', category: null, name: '치약', qty: 1, expires: null, fresh: false, created_at: '2026-12-01T00:00:00Z', ...x })
+const item = (x: Partial<StockItem>): StockItem => ({ id: 'i', kind: 'need', category: null, name: '치약', qty: 1, expires: null, fresh: false, keep_one: false, created_at: '2026-12-01T00:00:00Z', ...x })
 const wish = (x: Partial<Wish>): Wish => ({ id: 'w', kind: 'need', category: null, name: '디퓨저', price: 1000, bought: null, created_at: '2026-12-01T00:00:00Z', ...x })
 
 describe('메뉴 순서', () => {
@@ -23,6 +23,11 @@ describe('창고', () => {
     expect(expiry('2027-02', '2026-12-23')).toEqual({ text: '2027년 2월까지', near: true })
     expect(expiry('2027-03', '2026-12-23').near).toBe(false)
     expect(expiry(null, '2026-12-23').near).toBe(false)
+  })
+  it('1개 남으면 살 때라고 알리되, 하나만 있으면 되는 물건은 다 썼을 때만 알린다', () => {
+    expect([2, 1, 0].map(qty => isLow(item({ qty })))).toEqual([false, true, true])
+    expect([1, 0].map(qty => isLow(item({ qty, keep_one: true })))).toEqual([false, true])
+    expect(isLow(item({ kind: 'cosmetic' }))).toBe(false)
   })
   it('가진 개수를 알려준다', () => {
     const list = [item({ qty: 2 }), item({ id: 'a', kind: 'cosmetic', category: 'lip' }), item({ id: 'b', kind: 'cosmetic', category: 'lip' })]

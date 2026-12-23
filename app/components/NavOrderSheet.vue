@@ -16,10 +16,9 @@ function move(i: number, by: number) {
 <template>
   <AppSheet title="메뉴 순서" @close="store.closeSheet()">
     <form novalidate @submit.prevent="submit(() => stock.saveNav(order.map(n => n.to)))">
-      <p class="sub">앞의 {{ TAB_COUNT }}개는 휴대폰 아래에 바로 보이고, 나머지는 전체 안에 있어요. 컴퓨터 왼쪽 메뉴도 이 순서로 나와요.</p>
       <ol class="order">
         <template v-for="(n, i) in order" :key="n.to">
-          <li v-if="i === TAB_COUNT" class="day" aria-hidden="true">휴대폰에서는 전체 안에 있어요</li>
+          <li v-if="i === TAB_COUNT" class="day" aria-hidden="true">여기부터는 ‘전체’를 누르면 나와요</li>
           <li class="row">
             <AppIcon :name="n.icon" /><span class="m"><b>{{ n.label }}</b></span>
             <button type="button" :disabled="i === 0" :aria-label="`${n.label} 위로`" @click="move(i, -1)"><AppIcon name="up" /></button>

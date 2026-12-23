@@ -52,8 +52,8 @@ function seedFeedback(): Feedback[] {
 
 function seedStock(): Stock {
   const at = (days: number) => new Date(Date.now() - days * 864e5).toISOString(), ym = monthOf(todayIso())
-  const count = (name: string, qty: number) => ({ kind: 'need', category: null, name, qty, expires: null, fresh: false })
-  const one = (category: string, name: string, expires: string | null = null, fresh = false) => ({ kind: 'cosmetic', category, name, qty: 1, expires, fresh })
+  const count = (name: string, qty: number) => ({ kind: 'need', category: null, name, qty, expires: null, fresh: false, keep_one: false })
+  const one = (category: string, name: string, expires: string | null = null, fresh = false) => ({ kind: 'cosmetic', category, name, qty: 1, expires, fresh, keep_one: false })
   const items = [
     count('치약', 1), count('샴푸', 2), count('바디워시', 2), count('휴지', 12), count('세탁세제', 1), count('화장솜', 3),
     one('lip', '코랄 틴트', addMonths(ym, 2)), one('lip', '로즈 립스틱'), one('lip', '투명 립밤', ym), one('lip', '누드 립스틱', null, true),

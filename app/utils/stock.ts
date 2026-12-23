@@ -15,6 +15,9 @@ export const groupLabel = (kind: string, group: string | null) => kindOf(kind).g
 /** 저장된 종류를 정해진 순서로. 지금은 없는 종류는 뺀다. */
 export const knownKinds = (saved: string[]) => Object.keys(STOCK_KINDS).filter(k => saved.includes(k))
 
+/** 다시 살 때가 됐는지. 하나만 있으면 되는 물건은 다 썼을 때만 알려준다. */
+export const isLow = (i: StockItem) => !!kindOf(i.kind).restock && i.qty <= (i.keep_one ? 0 : 1)
+
 export const WAIT_DAYS = 3
 /** 고민할 날이 며칠 남았는지. 0 이하면 다 지났다. */
 export const waitLeft = (w: Pick<Wish, 'created_at'>, today: string) => daysBetween(today, addDays(toIso(new Date(w.created_at)), WAIT_DAYS))

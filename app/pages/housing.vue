@@ -25,7 +25,7 @@ const list = computed(() => notices.value
 const hidden = computed(() => hideSpecial.value && !onlySaved.value ? notices.value.filter(n => n.special && !housing.isPast(n)).length : 0)
 
 const byState = (s: string) => Object.entries(feed.value?.sources ?? {}).filter(([, v]) => v === s).map(([k]) => k).join(', ')
-const failed = computed(() => byState('failed')), noKey = computed(() => byState('no-key')), fine = computed(() => byState('ok'))
+const failed = computed(() => byState('failed')), fine = computed(() => byState('ok'))
 const at = computed(() => feed.value ? new Date(feed.value.fetchedAt).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 
 const TERMS = [
@@ -60,7 +60,6 @@ const SITES = [
   </div>
   <p v-if="error" class="warn" role="alert"><span>{{ error }}</span><button class="btn soft" @click="housing.load()">다시 불러오기</button></p>
   <p v-if="failed" class="warn"><span>{{ failed }} 공고는 지금 불러오지 못했어요. 아래 공식 사이트에서 확인해 주세요.</span></p>
-  <p v-if="noKey" class="warn"><span>공공데이터포털 인증키를 넣으면 {{ noKey }} 공고도 함께 보여요. 방법은 설치 안내에 있어요.</span></p>
   <p v-if="needsSetup" class="warn"><span>관심 공고와 직장 위치를 저장하려면 데이터베이스 설정(SQL)을 한 번 더 실행해 주세요.</span></p>
 
   <section class="card filter">

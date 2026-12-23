@@ -6,7 +6,7 @@ const EXPENSE = 'id,spent_on,name,amount,category,created_at,deleted_at'
 const INCOME = 'id,received_on,name,gross,amount,withheld,pending,category,created_at,deleted_at'
 const RECURRING = 'id,name,amount,category,day,starts_on,ends_on,created_at'
 const FEEDBACK = 'id,user_id,kind,body,screen,device,status,reply,created_at'
-const ITEM = 'id,kind,category,name,qty,expires,fresh,created_at'
+const ITEM = 'id,kind,category,name,qty,expires,fresh,keep_one,created_at'
 const WISH = 'id,kind,category,name,price,bought,created_at'
 const PAGE = 1000 // Supabase 가 한 번에 돌려주는 최대 줄 수
 

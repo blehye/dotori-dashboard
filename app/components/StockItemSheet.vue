@@ -9,6 +9,7 @@ const name = ref(props.item.name)
 const group = ref(props.item.category ?? '')
 const qty = ref<number | ''>(props.item.qty)
 const fresh = ref(props.item.fresh)
+const keepOne = ref(props.item.keep_one)
 const year = ref(props.item.expires?.slice(0, 4) ?? '')
 const month = ref(props.item.expires?.slice(5) ?? '')
 const thisYear = Number(store.today.value.slice(0, 4))
@@ -20,7 +21,7 @@ const save = () => submit(async () => {
   if (!!year.value !== !!month.value) throw new FormError('유통기한은 연도와 월을 모두 골라 주세요')
   const n = Number(qty.value)
   if (qty.value === '' || !Number.isInteger(n) || n < 0 || n > 9999) throw new FormError('개수는 0부터 9999 사이로 적어 주세요')
-  await stock.saveItem({ ...props.item, name: name.value.trim(), category: group.value || null, qty: n, fresh: fresh.value, expires: year.value ? `${year.value}-${month.value}` : null })
+  await stock.saveItem({ ...props.item, name: name.value.trim(), category: group.value || null, qty: n, fresh: fresh.value, keep_one: keepOne.value, expires: year.value ? `${year.value}-${month.value}` : null })
   store.say('저장했어요')
 })
 const remove = () => submit(() => stock.removeItem(props.item))
@@ -40,6 +41,7 @@ const remove = () => submit(() => stock.removeItem(props.item))
         </div>
       </fieldset>
       <label v-if="groups" class="sw"><input v-model="fresh" type="checkbox">아직 안 뜯었어요</label>
+      <label v-if="kindOf(item.kind).restock" class="sw"><input v-model="keepOne" type="checkbox">1개면 충분해요</label>
       <p v-if="error" class="err" role="alert">{{ error }}</p>
       <div class="act">
         <button type="button" class="btn del" :disabled="busy" @click="remove">{{ groups ? '다 썼어요' : '삭제' }}</button>

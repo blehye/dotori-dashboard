@@ -63,7 +63,7 @@ function createStock() {
     await write(() => repo.saveItems([x]))
     items.value = replace(items.value, x)
   }
-  async function addItems(kind: string, category: string | null, names: string[]) {
+  async function addItems(kind: string, category: string | null, names: string[], keep_one = false) {
     const now = Date.now()
     let next = items.value
     const changed = new Map<string, StockItem>()
@@ -71,7 +71,7 @@ function createStock() {
       // 개수로 세는 종류는 같은 이름을 한 줄로 모은다.
       const same = kindOf(kind).groups ? undefined : next.find(x => x.kind === kind && x.name === name)
       const x: StockItem = same ? { ...same, qty: same.qty + 1 }
-        : { id: crypto.randomUUID(), kind, category, name, qty: 1, expires: null, fresh: false, created_at: new Date(now + i).toISOString() }
+        : { id: crypto.randomUUID(), kind, category, name, qty: 1, expires: null, fresh: false, keep_one, created_at: new Date(now + i).toISOString() }
       next = replace(next, x)
       changed.set(x.id, x)
     })
@@ -110,7 +110,8 @@ function createStock() {
   }
   async function buy(w: Wish) {
     await setWish({ ...w, bought: true })
-    try { await addItems(w.kind, w.category, [w.name]) }
+    // 고민해서 산 것은 대개 하나만 있으면 되는 물건이다. 아니면 물건을 눌러 바꿀 수 있다.
+    try { await addItems(w.kind, w.category, [w.name], true) }
     catch (e) { await setWish(w); throw e }
     store.say(`${w.name} 창고에 넣었어요`)
   }

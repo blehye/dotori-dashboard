@@ -71,6 +71,7 @@ create table if not exists public.stock_items (
   qty integer not null default 1 check (qty between 0 and 9999),
   expires text check (expires ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
   fresh boolean not null default false,
+  keep_one boolean not null default false,
   created_at timestamptz not null default now()
 );
 create index if not exists stock_items_user on public.stock_items (user_id, created_at);

@@ -13,7 +13,7 @@ const items = computed(() => stock.items.value.filter(i => i.kind === props.kind
     <ul class="lines">
       <li v-for="i in items" :key="i.id" class="count">
         <button class="row" :aria-label="`${i.name} 고치기`" @click="store.sheet.value = { kind: 'stock-item', item: i }">
-          <span class="m"><b>{{ i.name }}</b><span v-if="i.expires">{{ expiry(i.expires, store.today.value).text }}</span><i v-if="info.restock && i.qty <= 1" class="low">{{ i.qty ? '살 때 됐어요' : '다 썼어요' }}</i></span>
+          <span class="m"><b>{{ i.name }}</b><span v-if="i.expires">{{ expiry(i.expires, store.today.value).text }}</span><i v-if="isLow(i)" class="low">{{ i.qty ? '살 때 됐어요' : '다 썼어요' }}</i></span>
         </button>
         <button class="step" :disabled="!i.qty" :aria-label="`${i.name} 1개 빼기`" @click="stock.setQty(i, i.qty - 1)"><AppIcon name="minus" /></button>
         <b class="num" aria-live="polite">{{ i.qty }}개</b>
