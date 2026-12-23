@@ -1,10 +1,14 @@
 import type { Notice } from '#shared/notices'
 
-export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'event' | 'etc'
+export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'event' | 'home' | 'etc'
+export type SavingCategory = 'deposit' | 'isa' | 'pension' | 'other'
 export type IncomeCategory = 'work' | 'sell' | 'post' | 'part' | 'other'
 
-export interface Expense { id: string, spent_on: string, name: string, amount: number, category: string, created_at?: string, deleted_at?: string | null }
-export interface Recurring { id: string, name: string, amount: number, category: string, day: number, starts_on: string, ends_on: string | null, created_at?: string }
+/** kind 가 없으면 쓴 돈(spend). refund 는 돌려받아서 쓴 돈에서 빼는 돈, saving 은 적금처럼 모은 돈. dating 은 데이트로 쓴 돈 */
+export type ExpenseKind = 'spend' | 'refund' | 'saving'
+export interface Expense { id: string, spent_on: string, name: string, amount: number, category: string, kind?: ExpenseKind, dating?: boolean, created_at?: string, deleted_at?: string | null }
+/** every 는 몇 개월마다 내는지(없으면 매달), anchor 는 내는 달 가운데 하나의 1일. kind 가 saving 이면 매달 모으는 돈 */
+export interface Recurring { id: string, name: string, amount: number, category: string, day: number, starts_on: string, ends_on: string | null, every?: number, anchor?: string | null, kind?: 'spend' | 'saving', created_at?: string }
 export interface Income { id: string, received_on: string, name: string, gross: number, amount: number, withheld: boolean, pending: boolean, category: string, created_at?: string, deleted_at?: string | null }
 export interface Settings { budget: number | null, last_backup_at: string | null, created_at?: string }
 
@@ -30,21 +34,29 @@ export interface Feedback { id: string, user_id: string, username: string, kind:
 export type New<T> = Omit<T, 'id' | 'created_at' | 'deleted_at'> & { id?: string }
 export type TrashTable = 'expenses' | 'incomes'
 
-/** 가계부 한 줄. 정기결제에서 자동으로 만들어진 줄은 recurringId 가 있다. */
-export interface Entry { id: string, date: string, name: string, amount: number, category: string, recurringId?: string }
+/** 고칠 수 있는 정기결제 내용 */
+export type RecurringInput = Pick<Recurring, 'name' | 'amount' | 'category' | 'day' | 'every' | 'anchor'>
+
+/** 가계부 한 줄. 돌려받은 돈은 amount 가 0보다 작다. 정기결제에서 자동으로 만들어진 줄은 recurringId 와 every 가 있다. */
+export interface Entry { id: string, date: string, name: string, amount: number, category: string, dating?: boolean, recurringId?: string, every?: number }
 
 export interface Backup { app: 'dotori-dashboard', version: 1, exportedAt: string, expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings | null, housing?: HousingPrefs | null, stock?: Stock | null }
 
 /** 저장소. Supabase 와 예시 데이터가 같은 모양을 쓴다. */
 export interface Repo {
+  /** 데이트, 돌려받은 돈, 모은 돈을 저장할 수 있는지. schema.sql 을 다시 실행하기 전이면 false */
+  upgraded(): Promise<boolean>
+  /** 쓴 돈과 돌려받은 돈 */
   expenses(from: string, to: string): Promise<Expense[]>
+  /** 모은 돈 전부 */
+  savings(): Promise<Expense[]>
   saveExpense(x: New<Expense>): Promise<void>
   incomes(): Promise<Income[]>
   saveIncome(x: New<Income>): Promise<void>
   recurring(): Promise<Recurring[]>
   addRecurring(x: New<Recurring>): Promise<void>
   /** from(달의 1일)부터 새 값을 쓴다. 그 전 기록은 바뀌지 않는다. */
-  changeRecurring(id: string, x: Pick<Recurring, 'name' | 'amount' | 'category' | 'day'>, from: string): Promise<void>
+  changeRecurring(id: string, x: RecurringInput, from: string): Promise<void>
   endRecurring(id: string, endsOn: string | null): Promise<void>
   setDeleted(table: TrashTable, id: string, deleted: boolean): Promise<void>
   trash(): Promise<{ expenses: Expense[], incomes: Income[] }>

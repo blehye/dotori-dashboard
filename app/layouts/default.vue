@@ -3,7 +3,9 @@ const store = useStore()
 const { client, demo } = useBackend()
 const route = useRoute()
 const onIncome = computed(() => route.path === '/income')
-const addLabel = computed(() => onIncome.value ? '부수입 입력' : '지출 입력')
+const ledgerView = useLedgerView()
+const addKind = computed(() => onIncome.value ? 'income' : route.path === '/ledger' && store.upgraded.value && ledgerView.value === 'saving' ? 'saving' : 'expense')
+const addLabel = computed(() => ({ income: '부수입 입력', saving: '모은 돈 입력', expense: '지출 입력' })[addKind.value])
 const stock = useStock()
 const { tab, group } = useStockView()
 const onStock = computed(() => route.path === '/stock' && stock.ready.value && stock.kinds.value.length > 0)
@@ -12,7 +14,7 @@ const tabs = computed(() => stock.nav.value.slice(0, TAB_COUNT))
 const inMore = computed(() => !tabs.value.some(n => current(n.to)))
 // 폰 상태 표시줄 색. 홈은 맨 위 하늘색 칸과 이어지게 한다.
 useHead({ meta: [{ name: 'theme-color', content: () => route.path === '/' || onStock.value ? '#a9d5fc' : '#f5f9fd' }] })
-const add = () => { store.sheet.value = { kind: onIncome.value ? 'income' : 'expense' } }
+const add = () => { store.sheet.value = { kind: addKind.value } }
 const current = (to: string) => route.path === to || (to === '/settings' && route.path === '/feedback') ? 'page' : undefined
 const feedback = useFeedback()
 const badge = (to: string) => to === '/settings' ? feedback.fresh.value : 0
@@ -62,6 +64,7 @@ onUnmounted(() => { sub?.data.subscription.unsubscribe(); document.removeEventLi
     <ExpenseSheet v-if="store.sheet.value.kind === 'expense'" :item="store.sheet.value.item" />
     <RecurringSheet v-else-if="store.sheet.value.kind === 'recurring'" :item="store.sheet.value.item" />
     <IncomeSheet v-else-if="store.sheet.value.kind === 'income'" :item="store.sheet.value.item" />
+    <SavingSheet v-else-if="store.sheet.value.kind === 'saving'" :item="store.sheet.value.item" :auto="store.sheet.value.auto" />
     <FeedbackSheet v-else-if="store.sheet.value.kind === 'feedback'" :item="store.sheet.value.item" />
     <WorkplaceSheet v-else-if="store.sheet.value.kind === 'workplace'" />
     <MenuSheet v-else-if="store.sheet.value.kind === 'menu'" />

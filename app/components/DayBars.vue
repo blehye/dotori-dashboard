@@ -28,11 +28,11 @@ const hover = ref(0)
     <template v-for="v in lines" :key="v"><hr :style="{ bottom: `${v / max * 100}%` }"><span class="tick" :style="{ bottom: `${v / max * 100}%` }">{{ axis(v) }}</span></template>
     <div class="bars">
       <button
-        v-for="d in daily" :key="d.n" :aria-label="`${d.n}일 ${won(d.amount)}`" :aria-pressed="selected === d.date" :disabled="d.date > store.today.value"
+        v-for="d in daily" :key="d.n" :aria-label="`${d.n}일 ${spentWon(d.amount)}`" :aria-pressed="selected === d.date" :disabled="d.date > store.today.value"
         @click="$emit('pick', d.date)" @pointerenter="hover = d.n" @focus="hover = d.n" @blur="hover = 0"
-      ><i :style="{ height: `${d.amount / max * 100}%` }" /></button>
+      ><i :style="{ height: `${Math.max(0, d.amount) / max * 100}%` }" /></button>
     </div>
-    <span v-if="hover && daily[hover - 1]" class="tip" :style="{ left: `${Math.min(88, Math.max(8, center(hover)))}%` }">{{ hover }}일 {{ won(daily[hover - 1]!.amount) }}</span>
+    <span v-if="hover && daily[hover - 1]" class="tip" :style="{ left: `${Math.min(88, Math.max(8, center(hover)))}%` }">{{ hover }}일 {{ spentWon(daily[hover - 1]!.amount) }}</span>
   </div>
   <div class="xs"><span v-for="n in marks" :key="n" :style="{ left: `${center(n)}%` }">{{ n }}일</span></div>
 </template>
