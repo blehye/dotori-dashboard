@@ -6,7 +6,9 @@ const store = useStore()
 const amount = ref(props.item?.amount ?? 0)
 const category = ref(props.item?.category ?? 'cafe')
 const name = ref(props.item?.name ?? '')
-const date = ref(props.item?.spent_on ?? store.today.value)
+// 앞날을 골라 둔 채로 입력하면 오늘로 둔다. 지출은 오늘까지만 적을 수 있다.
+const picked = store.pickedDay.value
+const date = ref(props.item?.spent_on ?? (picked && picked <= store.today.value ? picked : store.today.value))
 const { busy, error, submit } = useSubmit()
 
 const save = () => submit(async () => {

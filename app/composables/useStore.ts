@@ -26,6 +26,8 @@ function createStore() {
   const ready = ref(false)
   const loadError = ref('')
   const sheet = ref<Sheet | null>(null)
+  /** 홈에서 고른 날짜. 새 지출의 날짜로 쓰고, 홈을 떠나면 비운다. */
+  const pickedDay = ref('')
   const toast = ref<{ text: string, undo?: () => Promise<void> } | null>(null)
 
   const thisMonth = computed(() => monthOf(today.value))
@@ -150,7 +152,7 @@ function createStore() {
   }
 
   return {
-    repo, today, thisMonth, months, recurring, activeRecurring, incomes, settings, ready, loadError, sheet, toast,
+    repo, today, thisMonth, months, recurring, activeRecurring, incomes, settings, ready, loadError, sheet, pickedDay, toast,
     entriesOf, say, undoLast, refresh, start, openMonth, reset, loadSettings, closeSheet: () => { sheet.value = null },
     saveExpense, removeExpense, saveRecurring, removeRecurring, saveIncome, removeIncome, receiveIncome, saveBudget, openEntry,
   }
