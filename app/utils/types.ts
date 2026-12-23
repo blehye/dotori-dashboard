@@ -14,6 +14,11 @@ export interface HousingPrefs { workplace: string | null, saved: Notice[] }
 export type MemberStatus = 'pending' | 'approved' | 'rejected'
 export interface Member { user_id: string, username: string, status: MemberStatus, is_admin: boolean, created_at: string }
 
+export type FeedbackKind = 'bother' | 'wish' | 'ask'
+export type FeedbackStatus = 'new' | 'doing' | 'done'
+/** 의견 한 건. username 은 보낸 사람, screen 과 device 는 문제를 찾을 때 참고하는 값이다. */
+export interface Feedback { id: string, user_id: string, username: string, kind: FeedbackKind, body: string, screen: string, device: string, status: FeedbackStatus, reply: string | null, created_at: string }
+
 export type New<T> = Omit<T, 'id' | 'created_at' | 'deleted_at'> & { id?: string }
 export type TrashTable = 'expenses' | 'incomes'
 
@@ -43,6 +48,10 @@ export interface Repo {
   saveWorkplace(area: string | null): Promise<void>
   saveNotice(n: Notice): Promise<void>
   unsaveNotice(key: string): Promise<void>
+  /** 관리자는 모두의 의견, 다른 사람은 내 의견만 받는다. 의견 표를 아직 만들지 않았으면 null */
+  feedback(): Promise<Feedback[] | null>
+  sendFeedback(x: Pick<Feedback, 'kind' | 'body' | 'screen' | 'device'>): Promise<void>
+  answerFeedback(id: string, status: FeedbackStatus, reply: string): Promise<void>
   exportAll(): Promise<Backup>
   importAll(b: Backup): Promise<void>
 }

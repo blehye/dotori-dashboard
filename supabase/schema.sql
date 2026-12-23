@@ -151,6 +151,39 @@ begin
   end loop;
 end $$;
 
+-- 의견 보내기. 보낸 사람과 관리자만 읽는다. 상태와 답은 관리자가 아래 함수로만 바꾼다.
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('bother', 'wish', 'ask')),
+  body text not null check (char_length(btrim(body)) > 0 and char_length(body) <= 1000),
+  screen text not null check (char_length(screen) <= 30),
+  device text not null check (char_length(device) <= 100),
+  status text not null default 'new' check (status in ('new', 'doing', 'done')),
+  reply text check (char_length(reply) <= 1000),
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_user_date on public.feedback (user_id, created_at);
+alter table public.feedback enable row level security;
+drop policy if exists "read own or admin" on public.feedback;
+create policy "read own or admin" on public.feedback for select to authenticated
+  using ((select public.is_approved()) and (user_id = (select auth.uid()) or (select public.is_admin())));
+drop policy if exists "send own" on public.feedback;
+create policy "send own" on public.feedback for insert to authenticated
+  with check ((select public.is_approved()) and user_id = (select auth.uid()));
+revoke all on public.feedback from anon, authenticated;
+grant select, insert (kind, body, screen, device) on public.feedback to authenticated;
+
+create or replace function public.answer_feedback(p_id uuid, p_status text, p_reply text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  update public.feedback set status = p_status, reply = nullif(btrim(p_reply), '') where id = p_id;
+  if not found then raise exception 'feedback not found'; end if;
+end $$;
+revoke all on function public.answer_feedback(uuid, text, text) from public, anon;
+grant execute on function public.answer_feedback(uuid, text, text) to authenticated;
+
 -- 정기결제 바꾸기: p_from(이번 달 1일)부터 새 값을 쓰고, 그 전 기록은 그대로 둔다.
 create or replace function public.change_recurring(
   p_id uuid, p_name text, p_amount bigint, p_category text, p_day smallint, p_from date

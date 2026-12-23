@@ -49,6 +49,7 @@ const housing = useHousing()
 onMounted(housing.load)
 
 const { me } = useMembers()
+const { isAdmin, fresh } = useFeedback()
 
 const password = ref('')
 const changePassword = () => run(async () => {
@@ -75,6 +76,13 @@ const logout = () => run(async () => { await client!.auth.signOut({ scope: 'loca
       <span class="m"><b>직장 위치</b><span>청약 공고까지의 거리를 보여줘요</span></span>
       <b>{{ housing.workplace.value ?? '정하기' }}</b><AppIcon name="next" />
     </button>
+  </section>
+  <section class="card">
+    <NuxtLink class="row" to="/feedback">
+      <span class="ic"><AppIcon name="chat" /></span>
+      <span class="m"><b>의견 보내기</b><span>{{ isAdmin ? '들어온 의견을 보고 답해요' : '불편한 점이나 바라는 기능을 알려주세요' }}</span></span>
+      <b v-if="fresh" class="badge">새 의견 {{ fresh }}</b><AppIcon name="next" />
+    </NuxtLink>
   </section>
   <section class="card stack">
     <h2>백업과 되돌리기</h2>

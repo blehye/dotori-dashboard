@@ -37,7 +37,7 @@ function createMembers() {
     me.value = null
     members.value = []
   }
-  return { me, members, waiting, allowed, load, setStatus, reset }
+  return { me, legacy, members, waiting, allowed, load, setStatus, reset }
 }
 
 let state: ReturnType<typeof createMembers> | null = null

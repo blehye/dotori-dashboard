@@ -1,10 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Notice } from '#shared/notices'
-import type { Backup, Expense, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
+import type { Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
 
 const EXPENSE = 'id,spent_on,name,amount,category,created_at,deleted_at'
 const INCOME = 'id,received_on,name,gross,amount,withheld,pending,category,created_at,deleted_at'
 const RECURRING = 'id,name,amount,category,day,starts_on,ends_on,created_at'
+const FEEDBACK = 'id,user_id,kind,body,screen,device,status,reply,created_at'
 const PAGE = 1000 // Supabase 가 한 번에 돌려주는 최대 줄 수
 
 type Result<T> = { data: T | null, error: { message: string } | null }
@@ -89,6 +90,22 @@ export function supabaseRepo(db: SupabaseClient): Repo {
       await run(db.from('expenses').delete().lt('deleted_at', before))
       await run(db.from('incomes').delete().lt('deleted_at', before))
     },
+    async feedback() {
+      try {
+        const [rows, people] = await Promise.all([
+          all<Omit<Feedback, 'username'>>((a, b) => db.from('feedback').select(FEEDBACK).order('created_at', { ascending: false }).order('id').range(a, b)),
+          all<{ user_id: string, username: string }>((a, b) => db.from('profiles').select('user_id,username').order('user_id').range(a, b)),
+        ])
+        const names = new Map(people.map(p => [p.user_id, p.username]))
+        return rows.map(r => ({ ...r, username: names.get(r.user_id) ?? '이름 없음' }))
+      }
+      catch (e) {
+        if (isMissingTable(e)) return null
+        throw e
+      }
+    },
+    async sendFeedback(x) { await run(db.from('feedback').insert(x)) },
+    async answerFeedback(id, status, reply) { await run(db.rpc('answer_feedback', { p_id: id, p_status: status, p_reply: reply })) },
     async exportAll(): Promise<Backup> {
       const [e, r, i, s, h] = await Promise.all([
         all<Expense>((a, b) => db.from('expenses').select(EXPENSE).order('id').range(a, b)),

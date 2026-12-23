@@ -1,4 +1,4 @@
-import type { Entry, Expense, Income, New, Recurring, Settings } from '~/utils/types'
+import type { Entry, Expense, Feedback, Income, New, Recurring, Settings } from '~/utils/types'
 
 export type Sheet =
   | { kind: 'expense', item?: Expense }
@@ -6,6 +6,7 @@ export type Sheet =
   | { kind: 'income', item?: Income }
   | { kind: 'budget' }
   | { kind: 'workplace' }
+  | { kind: 'feedback', item: Feedback }
 
 const TRASH_DAYS = 30
 
@@ -78,6 +79,7 @@ function createStore() {
     sheet.value = toast.value = null
     useHousing().reset()
     useMembers().reset()
+    useFeedback().reset()
   }
 
   async function saveExpense(x: New<Expense>, oldDate?: string) {

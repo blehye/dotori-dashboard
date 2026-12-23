@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex San
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
 h1{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.35}h2{font-size:17px;font-weight:600;line-height:1.4}h3{font-size:16px;font-weight:600;line-height:1.4}
 b{font-weight:600}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
 :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 a{color:var(--navy)}
@@ -129,6 +129,7 @@ select{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xm
 input[type=search]{appearance:none}
 /* 아이폰의 날짜 칸은 옆 칸을 밀고 나오고 글자가 가운데로 간다. */
 @supports(-webkit-touch-callout:none){input[type=date]{appearance:none;display:flex;align-items:center}input::-webkit-date-and-time-value{margin:0;text-align:left}}
+textarea{display:block;width:100%;min-height:132px;border-radius:8px;border:1px solid var(--field);background:#fff;padding:10px 12px;font-size:16px;line-height:1.5;resize:vertical}
 .tools input{flex:1 1 160px}.tools select{flex:0 1 150px;width:auto}
 
 /* 청약, 설정 */
@@ -164,6 +165,13 @@ details{border-top:1px solid var(--line)}summary{min-height:48px;display:flex;al
 .warn .btn.soft{background:#fff}
 .hint{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}.hint p{flex:1 1 220px}.hint .link{margin-left:auto}
 
+/* 의견 */
+.badge{margin-left:auto;min-width:22px;padding:0 7px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;font-weight:600;line-height:22px;text-align:center;white-space:nowrap}
+.send{display:grid;gap:14px;padding-block:18px}.send .btn{justify-self:start}
+.says>li{padding:14px 0;display:grid;gap:8px}.says>li+li{border-top:1px solid var(--line)}
+.says .btn{justify-self:start}
+.body{white-space:pre-wrap}
+
 /* 로그인과 승인 대기. 이 두 화면만 하늘색 바탕에 둥근 칸과 Jua 제목을 쓴다. */
 .login{--ink:#1f2b47;--sub:#56627d;--navy:#2b5fd4;min-height:100dvh;display:grid;place-content:center;padding:calc(24px + var(--sat)) var(--px) calc(24px + var(--sab));grid-template-columns:minmax(0,400px);--shade:#6fb0ea;background:#dcedff;color:var(--ink);font:16px/1.5 "Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:normal}
 .login .card{display:grid;gap:16px;border:0;border-radius:24px;padding:28px 24px}.login .mascot{width:180px;height:152px;margin:0 auto -14px;display:block}
@@ -178,7 +186,7 @@ dialog{border:0;border-radius:14px;padding:0;width:min(480px,calc(100vw - 32px))
 dialog::backdrop{background:#17223d80}
 dialog form,.sheet{display:grid;gap:16px}
 .dh{display:flex;justify-content:space-between;align-items:center}.dh h2{font-size:19px}.dh button{width:44px;display:grid;place-items:center;border-radius:8px;background:var(--tint)}
-label.fld{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--sub)}label.fld input,label.fld select{color:var(--ink)}
+label.fld{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--sub)}label.fld :is(input,select,textarea){color:var(--ink)}
 .amt{position:relative}.amt input{font-size:32px;font-weight:600;letter-spacing:-.02em;min-height:66px;padding-right:46px;text-align:right}.amt span{position:absolute;right:16px;bottom:19px;font-size:18px;color:var(--ink)}
 .plus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.plus button{background:var(--tint);border-radius:8px;font-weight:500;font-size:14px}.plus button:hover{background:var(--h1)}
 fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:500;color:var(--sub);padding:0 0 6px}
@@ -203,6 +211,7 @@ main{margin:0;padding:calc(18px + var(--sat)) var(--px) calc(82px + var(--tab-en
 #tabs{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(6px,var(--sar)) var(--tab-end) max(6px,var(--sal));z-index:10}
 #tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:13px;color:var(--sub);text-decoration:none}
 #tabs a[aria-current]{color:var(--navy);font-weight:700}#tabs svg{width:22px;height:22px}
+#tabs a{position:relative}#tabs .badge{position:absolute;top:2px;left:calc(50% + 5px);min-width:18px;padding:0 5px;font-size:12px;line-height:18px}
 #addbar{display:block;position:fixed;inset:auto 0 calc(56px + var(--tab-end));background:#fff;border-top:1px solid var(--line);padding:8px max(14px,var(--sar)) 6px max(14px,var(--sal));z-index:9}#addbar .btn{width:100%}
 #addbar+#tabs{border-top:0}
 #toast{bottom:calc(130px + var(--tab-end))}

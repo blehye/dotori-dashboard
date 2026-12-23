@@ -1,10 +1,11 @@
-import type { Backup, Expense, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
+import type { Backup, Expense, Feedback, HousingPrefs, Income, Recurring, Repo, Settings } from './types'
 import { addDays, addMonths, dayInMonth, firstOf, lastDay, monthOf, parseIso, todayIso } from './dates'
 import { afterWithholding } from './money'
 
 // Supabase 를 연결하기 전에 둘러보는 예시 데이터. 이 브라우저에만 저장된다.
 const KEY = 'dotori-dashboard-demo'
-interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings, housing?: HousingPrefs }
+export const DEMO_ME = 'demo-me'
+interface Db { expenses: Expense[], recurring: Recurring[], incomes: Income[], settings: Settings, housing?: HousingPrefs, feedback?: Feedback[] }
 
 function seed(): Db {
   const today = todayIso(), ym = monthOf(today), now = new Date().toISOString()
@@ -39,12 +40,23 @@ function seed(): Db {
   return { expenses, recurring, incomes, settings: { budget: 800000, last_backup_at: null, created_at: now } }
 }
 
+/** 관리자가 보는 모습을 둘러볼 수 있게 다른 사람이 보낸 의견도 넣어 둔다. */
+function seedFeedback(): Feedback[] {
+  const at = (days: number) => new Date(Date.now() - days * 864e5).toISOString()
+  return [
+    { id: 'demo-f1', user_id: 'friend-1', username: 'saessak', kind: 'wish', body: '가계부에서 지난달이랑 이번 달을 나란히 비교해 보고 싶어요.', screen: '가계부', device: '안드로이드, Chrome, 앱으로 열기, 412×915', status: 'new', reply: null, created_at: at(0) },
+    { id: 'demo-f2', user_id: 'friend-2', username: 'daramjwi', kind: 'bother', body: '지출을 입력할 때 분류 글자가 작아서 잘 안 보여요.', screen: '홈', device: '아이폰, Safari, 390×844', status: 'doing', reply: '글자를 키우고 있어요. 이번 주 안에 바꿀게요.', created_at: at(2) },
+    { id: 'demo-f3', user_id: DEMO_ME, username: '나', kind: 'ask', body: '백업 파일은 어디에 저장되나요?', screen: '설정', device: '맥, Safari, 1440×900', status: 'done', reply: '기기의 다운로드 폴더에 저장돼요.', created_at: at(5) },
+  ]
+}
+
 export function demoRepo(): Repo {
   let db: Db
   try { db = JSON.parse(localStorage.getItem(KEY) ?? '') as Db }
   catch { db = seed() }
   const save = () => localStorage.setItem(KEY, JSON.stringify(db))
   const prefs = () => (db.housing ??= { workplace: null, saved: [] })
+  const feedback = () => (db.feedback ??= seedFeedback())
   const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
   const put = <T extends { id: string }>(list: T[], x: Omit<T, 'id'> & { id?: string }) => {
     const old = list.find(y => y.id === x.id)
@@ -83,7 +95,16 @@ export function demoRepo(): Repo {
     async saveWorkplace(area) { prefs().workplace = area; save() },
     async saveNotice(n) { prefs().saved = [...prefs().saved.filter(x => x.key !== n.key), n]; save() },
     async unsaveNotice(key) { prefs().saved = prefs().saved.filter(x => x.key !== key); save() },
-    exportAll: async (): Promise<Backup> => copy({ app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), ...db }),
+    feedback: async () => copy(feedback()),
+    async sendFeedback(x) {
+      feedback().unshift({ ...x, id: crypto.randomUUID(), user_id: DEMO_ME, username: '나', status: 'new', reply: null, created_at: new Date().toISOString() })
+      save()
+    },
+    async answerFeedback(id, status, reply) { Object.assign(feedback().find(f => f.id === id)!, { status, reply: reply.trim() || null }); save() },
+    async exportAll(): Promise<Backup> {
+      const { feedback: _, ...mine } = db
+      return copy({ app: 'dotori-dashboard', version: 1, exportedAt: new Date().toISOString(), ...mine })
+    },
     async importAll(b) {
       for (const x of b.expenses) put(db.expenses, x)
       for (const x of b.recurring) put(db.recurring, x)
