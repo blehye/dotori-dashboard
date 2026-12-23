@@ -1,16 +1,21 @@
-export interface Category { label: string, icon: string }
+/** more 는 입력창에서 '더보기'를 눌러야 나오는 분류 */
+export interface Category { label: string, icon: string, more?: boolean }
 
 export const EXPENSE_CATEGORIES: Record<string, Category> = {
   food: { label: '식비', icon: 'food' },
   cafe: { label: '카페·간식', icon: 'cafe' },
+  deli: { label: '배달', icon: 'moped' },
   bus: { label: '교통', icon: 'bus' },
-  sub: { label: '구독', icon: 'play' },
-  tel: { label: '통신', icon: 'tel' },
   bag: { label: '쇼핑', icon: 'bag' },
+  beauty: { label: '미용', icon: 'cut' },
   life: { label: '생활·건강', icon: 'life' },
-  event: { label: '경조사', icon: 'gift' },
-  home: { label: '주거', icon: 'home' },
+  fun: { label: '문화', icon: 'ticket' },
+  stay: { label: '숙박', icon: 'bed' },
   etc: { label: '기타', icon: 'etc' },
+  tel: { label: '통신', icon: 'tel', more: true },
+  sub: { label: '구독', icon: 'play', more: true },
+  home: { label: '주거', icon: 'home', more: true },
+  event: { label: '경조사', icon: 'gift', more: true },
 }
 export const INCOME_CATEGORIES: Record<string, Category> = {
   work: { label: '외주', icon: 'lap' },

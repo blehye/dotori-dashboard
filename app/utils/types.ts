@@ -1,6 +1,6 @@
 import type { Notice } from '#shared/notices'
 
-export type ExpenseCategory = 'food' | 'cafe' | 'bus' | 'sub' | 'tel' | 'bag' | 'life' | 'event' | 'home' | 'etc'
+export type ExpenseCategory = 'food' | 'cafe' | 'deli' | 'bus' | 'bag' | 'beauty' | 'life' | 'fun' | 'stay' | 'etc' | 'tel' | 'sub' | 'home' | 'event'
 export type SavingCategory = 'deposit' | 'isa' | 'pension' | 'other'
 export type IncomeCategory = 'work' | 'sell' | 'post' | 'part' | 'other'
 

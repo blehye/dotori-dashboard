@@ -42,6 +42,9 @@ const toList = () => { if (innerWidth <= 1020) listCard.value?.scrollIntoView({ 
 const pickCategory = (c: string) => { category.value = category.value === c ? '' : c; if (category.value) toList() }
 const pickDay = (d: string) => { day.value = day.value === d ? '' : d; if (day.value) toList() }
 
+// 이번 달이 절반쯤 지나기 전에는 지난달 기록으로 알려준다.
+const half = computed(() => Number(store.today.value.slice(8)) >= 15)
+const plans = computed(() => isNow.value && view.value === 'all' ? cutPlans(store.entriesOf(half.value ? ym.value : addMonths(ym.value, -1)), recurring.value) : [])
 const thisMonthPays = computed(() => sum(recurring.value.filter(r => isPayMonth(r, store.thisMonth.value))))
 const monthly = computed(() => recurring.value.reduce((t, r) => t + perMonth(r), 0))
 const add = () => { store.sheet.value = { kind: view.value === 'saving' ? 'saving' : 'expense' } }
@@ -74,6 +77,7 @@ const recurring = computed(() => [...store.activeRecurring.value].sort((a, b) =>
       <div><span>정기결제</span><b>{{ won(fixed) }}</b><p>전체의 {{ total > 0 ? Math.round(fixed / total * 100) : 0 }}%</p></div>
       <div><span>하루 평균</span><b>{{ won((total - fixed) / passed) }}</b><p>정기결제 제외</p></div>
     </div>
+    <CutPlans v-if="plans.length" class="narrow" :plans="plans" :next="half" />
     <div class="g2">
       <section ref="listCard" class="card">
         <div class="head"><h2>지출 내역</h2><button v-if="filtering" class="link" @click="clear">전체 보기</button></div>
@@ -92,6 +96,7 @@ const recurring = computed(() => [...store.activeRecurring.value].sort((a, b) =>
         <p v-if="!groups.length" class="empty">{{ filtering ? '조건에 맞는 내역이 없어요' : view === 'date' ? '지출을 적을 때 데이트를 켜면 여기에 모여요' : '이 달에는 입력한 내역이 없어요' }}</p>
       </section>
       <div class="col">
+        <CutPlans v-if="plans.length" class="wide" :plans="plans" :next="half" />
         <section class="card">
           <h2>날짜별 지출</h2><p class="sub">막대를 누르면 그날 내역만 보여요</p>
           <DayBars :ym="ym" :entries="entries" :selected="day" @pick="pickDay" />

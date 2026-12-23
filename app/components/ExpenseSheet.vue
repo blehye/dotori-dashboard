@@ -32,7 +32,7 @@ const remove = () => submit(() => store.removeExpense(props.item!))
       <div v-if="store.upgraded.value" class="seg full" role="group" aria-label="쓴 돈인지 돌려받은 돈인지">
         <button type="button" :aria-pressed="!refund" @click="refund = false">쓴 돈</button><button type="button" :aria-pressed="refund" @click="refund = true">돌려받은 돈</button>
       </div>
-      <AmountField v-model="amount" quick />
+      <AmountField v-model="amount" />
       <CategoryPicker v-model="category" kind="expense" :legend="refund ? '어디에서 뺄까요' : '분류'" />
       <div class="two">
         <label class="fld">내용<input v-model="name" autocomplete="off" maxlength="60" :placeholder="refund ? '예: K-패스 환급' : '예: 라떼'"></label>
