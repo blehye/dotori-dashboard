@@ -13,7 +13,7 @@ const canAdd = computed(() => ['/', '/ledger', '/income'].includes(route.path) |
 const tabs = computed(() => stock.nav.value.slice(0, TAB_COUNT))
 const inMore = computed(() => !tabs.value.some(n => current(n.to)))
 // 폰 상태 표시줄 색. 홈은 맨 위 하늘색 칸과 이어지게 한다.
-useHead({ meta: [{ name: 'theme-color', content: () => route.path === '/' || onStock.value ? '#a9d5fc' : '#f5f9fd' }] })
+useHead({ meta: [{ name: 'theme-color', content: () => route.path === '/' ? '#a9d5fc' : onStock.value ? '#cfe6fc' : '#f5f9fd' }] })
 const add = () => { store.sheet.value = { kind: addKind.value } }
 const current = (to: string) => route.path === to || (to === '/settings' && route.path === '/feedback') ? 'page' : undefined
 const feedback = useFeedback()
@@ -51,7 +51,7 @@ onUnmounted(() => { sub?.data.subscription.unsubscribe(); document.removeEventLi
   </main>
   <div v-if="onStock" id="addbar">
     <button v-if="tab === 'wish'" class="btn" @click="store.sheet.value = { kind: 'wish' }"><AppIcon name="plus" />사고 싶은 것 적기</button>
-    <template v-else-if="group"><button class="btn soft" @click="store.sheet.value = { kind: 'stock-add', stock: tab, group }">등록</button><button class="btn" @click="store.sheet.value = { kind: 'wish', stock: tab, group }">그래도 사고 싶어요</button></template>
+    <template v-else-if="group"><button class="btn soft" @click="store.sheet.value = { kind: 'wish', stock: tab, group }">사고 싶어요</button><button class="btn" @click="store.sheet.value = { kind: 'stock-add', stock: tab, group }"><AppIcon name="plus" />{{ groupLabel(tab, group) }} 등록</button></template>
     <button v-else class="btn" @click="store.sheet.value = { kind: 'stock-add', stock: tab }"><AppIcon name="plus" />{{ kindOf(tab).label }} 등록</button>
   </div>
   <div v-else-if="canAdd" id="addbar"><button class="btn" @click="add"><AppIcon name="plus" />{{ addLabel }}</button></div>

@@ -82,6 +82,20 @@ create table if not exists public.stock_items (
   created_at timestamptz not null default now()
 );
 create index if not exists stock_items_user on public.stock_items (user_id, created_at);
+-- shape 와 color 는 직접 고른 그림의 모양과 색(없으면 이름으로 짐작), photo 는 아래 stock_photos 의 id
+alter table public.stock_items add column if not exists shape text check (char_length(shape) <= 30);
+alter table public.stock_items add column if not exists color text check (char_length(color) <= 30);
+alter table public.stock_items add column if not exists photo uuid;
+-- 물건에 붙인 내 사진. 앱이 작게 줄여서 보내고, 물건을 지우면 함께 지워진다.
+create table if not exists public.stock_photos (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  item_id uuid not null references public.stock_items (id) on delete cascade,
+  data text not null check (data like 'data:image/jpeg;base64,%' and char_length(data) <= 150000),
+  created_at timestamptz not null default now()
+);
+create index if not exists stock_photos_item on public.stock_photos (item_id);
+create index if not exists stock_photos_user on public.stock_photos (user_id);
 create table if not exists public.wishes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -180,7 +194,7 @@ grant select on public.profiles to authenticated;
 do $$
 declare t text;
 begin
-  foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs', 'stock_items', 'wishes', 'app_prefs'] loop
+  foreach t in array array['expenses', 'recurring', 'incomes', 'settings', 'saved_notices', 'housing_prefs', 'stock_items', 'stock_photos', 'wishes', 'app_prefs'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "owner only" on public.%I', t);
     execute format('create policy "owner only" on public.%I for all to authenticated using (user_id = (select auth.uid()) and (select public.is_approved())) with check (user_id = (select auth.uid()) and (select public.is_approved()))', t);

@@ -55,13 +55,21 @@ function seedFeedback(): Feedback[] {
 
 function seedStock(): Stock {
   const at = (days: number) => new Date(Date.now() - days * 864e5).toISOString(), ym = monthOf(todayIso())
-  const count = (name: string, qty: number) => ({ kind: 'need', category: null, name, qty, expires: null, fresh: false, keep_one: false })
-  const one = (category: string, name: string, expires: string | null = null, fresh = false) => ({ kind: 'cosmetic', category, name, qty: 1, expires, fresh, keep_one: false })
+  const base = { expires: null as string | null, fresh: false, keep_one: false }
+  const count = (list: string) => list.split(',').map((x) => { const [name = '', n] = x.split(':'); return { ...base, kind: 'need', category: null, name, qty: Number(n) } })
+  /** 이름, 이름!(안 뜯음), 이름@2(두 달 뒤까지) */
+  const many = (category: string, list: string) => list.split(',').map((x) => {
+    const [name = '', until] = x.replace('!', '').split('@')
+    return { ...base, kind: 'cosmetic', category, name, qty: 1, fresh: x.includes('!'), expires: until ? addMonths(ym, Number(until)) : null }
+  })
   const items = [
-    count('치약', 1), count('샴푸', 2), count('바디워시', 2), count('휴지', 12), count('세탁세제', 1), count('화장솜', 3),
-    one('lip', '코랄 틴트', addMonths(ym, 2)), one('lip', '로즈 립스틱'), one('lip', '투명 립밤', ym), one('lip', '누드 립스틱', null, true),
-    one('base', '촉촉 쿠션', addMonths(ym, 7)), one('base', '컨실러', null, true), one('blush', '피치 블러셔'), one('eye', '데일리 팔레트'), one('eye', '브라운 마스카라', addMonths(ym, 1)),
-  ].map((x, i) => ({ ...x, id: `demo-s${i}`, created_at: at(30 - i) }))
+    ...count('치약:1,세탁세제:1,주방 세제:1,샴푸:2,바디워시:2,린스:2,휴지:12,화장솜:3,물티슈:4,칫솔:3,수세미:2,욕실 세정제:2,섬유유연제:2,손 세정제:2,키친타월:4,쓰레기봉투:5'),
+    ...many('skin', '토너,토너 패드,에센스@1,앰플!,로션,수분 크림,아이크림,선크림@7'),
+    ...many('base', '촉촉 쿠션@7,컨실러!,파운데이션,프라이머'),
+    ...many('blush', '살구 블러셔,복숭아 블러셔,연한 피치 네모 팩트,진한 피치,베이비 핑크,딸기 우유 네모 팩트,벚꽃,쿨 핑크,말린 장미,로즈 브라운 네모 팩트,라벤더'),
+    ...many('lip', '코랄 틴트@2,산호 립스틱,자몽 틴트,연한 코랄 글로스,진한 코랄 립스틱,연어빛 립밤,살구 립스틱,오렌지 틴트,로즈 립스틱,말린 장미,장미 틴트,연한 로즈 글로스,인디 핑크,핑크 립밤@0,누드 립스틱!,베이지 립스틱,모카 틴트,체리 레드,토마토 틴트,와인 립스틱,투명 립밤'),
+    ...many('eye', '데일리 팔레트,로즈 팔레트,브라운 마스카라@1,아이라이너,글리터'),
+  ].map((x, i) => ({ ...x, id: `demo-s${i}`, created_at: at(90 - i) }))
   const wish = (id: string, kind: string, category: string | null, name: string, price: number, days: number, bought: boolean | null = null) => ({ id, kind, category, name, price, bought, created_at: at(days) })
   return { items, prefs: { nav: null, kinds: null }, wishes: [
     wish('demo-w1', 'need', null, '전동 칫솔', 39000, 1), wish('demo-w2', 'cosmetic', 'lip', '살구 립 틴트', 15000, 4),
@@ -119,7 +127,9 @@ export function demoRepo(): Repo {
     async unsaveNotice(key) { prefs().saved = prefs().saved.filter(x => x.key !== key); save() },
     stock: async () => copy(stock()),
     async saveItems(list) { for (const x of list) put(stock().items, x) },
-    async removeItem(id) { stock().items = stock().items.filter(x => x.id !== id); save() },
+    photos: async ids => copy((stock().photos ?? []).filter(x => ids.includes(x.id))),
+    async savePhoto(item, photo) { stock().photos = [...(stock().photos ?? []).filter(x => x.item_id !== item), ...(photo ? [photo] : [])]; save() },
+    async removeItem(id) { stock().items = stock().items.filter(x => x.id !== id); stock().photos = stock().photos?.filter(x => x.item_id !== id); save() },
     async saveWish(x) { put(stock().wishes, x) },
     async removeWish(id) { stock().wishes = stock().wishes.filter(x => x.id !== id); save() },
     async savePrefs(x) { Object.assign(stock().prefs, x); save() },
@@ -141,6 +151,7 @@ export function demoRepo(): Repo {
       if (b.housing) db.housing = b.housing
       if (b.stock) {
         for (const x of b.stock.items) put(stock().items, x)
+        for (const x of b.stock.photos ?? []) stock().photos = [...(stock().photos ?? []).filter(y => y.item_id !== x.item_id), x]
         for (const x of b.stock.wishes) put(stock().wishes, x)
         stock().prefs = b.stock.prefs
       }
