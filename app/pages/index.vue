@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const store = useStore()
-const { due, download } = useBackup()
+const { due: backupDue, download } = useBackup()
 const month = store.thisMonth, today = store.today
 const m = computed(() => Number(month.value.slice(5)))
 const entries = computed(() => store.entriesOf(month.value))
@@ -10,7 +10,6 @@ const left = computed(() => budget.value - total.value)
 const used = computed(() => Math.round(total.value / budget.value * 100))
 /** 오늘까지 넣어서 센, 이번 달에 남은 날 */
 const daysLeft = computed(() => daysBetween(today.value, lastOf(month.value)) + 1)
-const perDay = computed(() => Math.floor(left.value / daysLeft.value))
 const byCategory = computed(() => totalsBy(entries.value))
 const earned = computed(() => sum(store.incomes.value.filter(x => !x.pending && monthOf(x.received_on) === month.value)))
 const pending = computed(() => store.incomes.value.filter(x => x.pending).sort((a, b) => a.received_on.localeCompare(b.received_on)))
@@ -23,6 +22,18 @@ const setBudget = () => { store.sheet.value = { kind: 'budget' } }
 const upcoming = computed(() => store.activeRecurring.value
   .map(r => ({ r, date: nextPayment(r, today.value) })).sort((a, b) => a.date.localeCompare(b.date))
   .map(x => ({ ...x, days: daysBetween(today.value, x.date) })))
+/** 이번 달에 아직 남은 결제. 오늘 결제는 이미 쓴 돈에 들어 있다. */
+const due = computed(() => dueIn(upcoming.value.filter(x => x.days > 0 && (!x.r.ends_on || x.date <= x.r.ends_on)), month.value))
+const dueTotal = computed(() => sum(due.value.map(x => x.r)))
+const dueNames = computed(() => {
+  const names = due.value.slice(0, 2).map(x => `${Number(x.date.slice(8))}일 ${x.r.name}`).join(', ')
+  return due.value.length > 2 ? `${names} 외 ${due.value.length - 2}건` : names || '이번 달에는 더 없어요'
+})
+const perDay = computed(() => dailyLimit(left.value, dueTotal.value, daysLeft.value))
+const dayNum = computed(() => Number(today.value.slice(8)))
+const before = computed(() => untilDay(store.entriesOf(addMonths(month.value, -1)), dayNum.value))
+const diff = computed(() => total.value - sum(before.value))
+const tip = computed(() => homeTip({ entries: entries.value, before: before.value, day: dayNum.value, daysLeft: daysLeft.value, budget: budget.value, due: dueTotal.value }))
 const { waiting } = useMembers()
 const housing = useHousing()
 onMounted(housing.load)
@@ -71,7 +82,7 @@ const backup = () => download().catch(e => store.say(errorText(e)))
     <p class="big">{{ won(total) }}</p>
     <button v-if="budget" aria-label="한 달 예산 바꾸기" @click="setBudget">
       <span class="meter" role="img" :aria-label="`예산의 ${used}% 사용`"><i :style="{ width: `${Math.min(100, used)}%` }" /></span>
-      <span class="ends"><span>{{ left >= 0 ? `${won(left)} 남음` : `${won(-left)} 넘음` }}</span><span>{{ left > 0 ? `하루 ${won(perDay)}` : `예산 ${won(budget)}` }}</span></span>
+      <span class="ends"><span>{{ left >= 0 ? `${won(left)} 남음` : `${won(-left)} 넘음` }}</span><span>{{ perDay ? `하루 ${won(perDay)}까지 괜찮아요` : `예산 ${won(budget)}` }}</span></span>
     </button>
     <button v-else class="link" @click="setBudget">한 달 예산 정하기</button>
   </section>
@@ -80,17 +91,22 @@ const backup = () => download().catch(e => store.say(errorText(e)))
     <button class="btn add" @click="store.sheet.value = { kind: 'expense' }"><AppIcon name="plus" />지출 입력</button>
   </div>
   <InstallHint />
-  <p v-if="due" class="warn"><span>한 달 넘게 백업하지 않았어요.</span><button class="btn soft" @click="backup">지금 백업하기</button></p>
+  <p v-if="backupDue" class="warn"><span>한 달 넘게 백업하지 않았어요.</span><button class="btn soft" @click="backup">지금 백업하기</button></p>
   <p v-if="waiting" class="warn"><span>승인을 기다리는 사람이 {{ waiting }}명 있어요.</span><NuxtLink class="btn soft" to="/settings">확인하기</NuxtLink></p>
   <section class="stats four wide" aria-label="이번 달 요약">
     <div><span>쓴 돈</span><b>{{ won(total) }}</b><p>{{ budget ? `예산 ${won(budget)}의 ${used}%` : '이번 달 지출' }}</p></div>
     <button class="key" @click="setBudget">
-      <template v-if="budget"><span>{{ left >= 0 ? '남은 예산' : '넘은 예산' }}</span><b>{{ won(Math.abs(left)) }}</b><p>{{ left > 0 ? `하루 ${won(perDay)}씩 쓸 수 있어요` : '눌러서 예산을 바꿀 수 있어요' }}</p></template>
+      <template v-if="perDay"><span>하루에 쓸 수 있는 돈</span><b>{{ won(perDay) }}</b><p>{{ won(left) }} 남음{{ dueTotal ? ', 나갈 결제는 뺐어요' : '' }}</p></template>
+      <template v-else-if="budget"><span>{{ left >= 0 ? '남은 예산' : '넘은 예산' }}</span><b>{{ won(Math.abs(left)) }}</b><p>{{ left > 0 ? '나갈 결제를 내면 거의 남지 않아요' : '눌러서 예산을 바꿀 수 있어요' }}</p></template>
       <template v-else><span>남은 예산</span><b>예산 정하기</b><p>정하면 하루에 쓸 돈을 알려줘요</p></template>
     </button>
-    <NuxtLink to="/income"><span>부수입</span><b>{{ won(earned) }}</b><p>이번 달 받은 돈</p></NuxtLink>
-    <NuxtLink to="/income"><span>입금 예정</span><b>{{ won(sum(pending)) }}</b><p>{{ nextIncome }}</p></NuxtLink>
+    <div><span>곧 나갈 결제</span><b>{{ won(dueTotal) }}</b><p>{{ dueNames }}</p></div>
+    <NuxtLink to="/ledger"><span>지난달 이맘때보다</span>
+      <template v-if="before.length"><b>{{ won(Math.abs(diff)) }} {{ diff > 0 ? '많아요' : '적어요' }}</b><p>지난달에는 {{ won(total - diff) }} 썼어요</p></template>
+      <template v-else><b>기록 없음</b><p>다음 달부터 비교해서 보여줘요</p></template>
+    </NuxtLink>
   </section>
+  <CutTip v-if="tip" :tip="tip" />
 
   <div class="g2 home-main">
     <section class="card days">

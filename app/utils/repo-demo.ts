@@ -23,8 +23,11 @@ function seed(): Db {
         add(pick(['김밥과 라면', '백반', '돈가스', '쌀국수'], a), 8000 + Math.floor(a * 8) * 500, 'food')
         if (b > 0.35) add('아메리카노', 4500, 'cafe')
       }
-      else if (a > 0.3) add(pick(['마트 장보기', '치킨', '파스타'], b), 17000 + Math.floor(b * 20) * 500, 'food')
+      else if (a > 0.3) add(pick(['마트 장보기', '파스타'], b), 17000 + Math.floor(b * 20) * 500, 'food')
+      if (a > (m === ym ? 0.62 : 0.78)) add(pick(['치킨', '떡볶이', '족발'], c), 16000 + Math.floor(c * 16) * 500, 'deli')
       if (c > 0.88) add(pick(['겨울 양말', '책 한 권', '티셔츠'], a), 12000 + Math.floor(a * 36) * 500, 'bag')
+      if (i === 13) add('영화', 15000, 'fun')
+      if (i === 17) add('머리 자르기', 25000, 'beauty')
       if (b < 0.13) add(pick(['세탁 세제', '약국', '샴푸'], c), 6000 + Math.floor(c * 14) * 500, 'life')
     }
   }

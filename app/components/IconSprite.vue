@@ -58,6 +58,10 @@
 <symbol id="i-addbox" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
 <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 4.500H5A1.500 1.500 0 0 0 3.500 6v9A1.500 1.500 0 0 0 5 16.500h14a1.500 1.500 0 0 0 1.500-1.500v-2M8 20h8M16.500 3.500V11M13.500 8l3 3 3-3"/></symbol>
 <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c4.500 4.700 4.500 12.300 0 17M12 3.500c-4.500 4.700-4.500 12.300 0 17"/></symbol>
+<symbol id="i-moped" viewBox="0 0 24 24"><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="18.500" cy="17.500" r="2.500"/><path d="M9 17.500h4.500c.3-2.500 1.300-4 3-5L14.500 5H12M16.500 12.500l1.300 2.500M3.500 14.500c.5-2.500 2-3.700 4.500-3.700h4l1.500 3.700M5.500 8h5.500"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6.500" cy="7" r="2.500"/><circle cx="6.500" cy="17" r="2.500"/><path d="M8.700 8.300 20 17M8.700 15.700 20 7"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 6.500h16v3.700a1.800 1.800 0 0 0 0 3.600v3.700H4v-3.700a1.800 1.800 0 0 0 0-3.600zM14 6.500v2M14 11v2M14 15.500v2"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3.500 19.500V5.500M3.500 16.500h17v3M20.500 16.500V13a3 3 0 0 0-3-3h-7v6.500"/><circle cx="7" cy="12.500" r="1.600"/></symbol>
 <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 </defs></svg>
 </template>
